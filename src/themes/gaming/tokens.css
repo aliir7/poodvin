@@ -1,0 +1,18 @@
+:root {
+  --bg: #080d1a;
+  --surface: #172238;
+  --ink: #f8fafc;
+  --muted: #a5b2c7;
+  --primary: #155eef;
+  --blue: #3b82f6;
+  --lime: #a3e635;
+  --border: #26344d;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --fast: 150ms;
+  --normal: 250ms;
+  --slow: 400ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --content: 1280px;
+}
