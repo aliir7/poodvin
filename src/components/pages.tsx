@@ -11,32 +11,62 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import type { Product, Order } from "@/commerce/contracts";
+import {
+  normalizeDigits,
+  normalizeMobile,
+  validMobile,
+  searchKey,
+} from "@/lib/input";
+import type { Product, Order, Category } from "@/commerce/contracts";
 import { useStore, ProductCard, CartLines, Empty } from "./store";
 import { money, t } from "@/lib/i18n";
-import { totals } from "@/commerce/cart";
-export function Catalog({ category }: { category?: string }) {
+import { totals, isCouponValid } from "@/commerce/cart";
+export function Catalog({ category }: { category?: Category }) {
   return (
     <Suspense fallback={<div className="container page">…</div>}>
       <CatalogContent category={category} />
     </Suspense>
   );
 }
-function CatalogContent({ category }: { category?: string }) {
+function CatalogContent({ category }: { category?: Category }) {
   const { products, lang } = useStore();
   const params = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
-  const [kind, setKind] = useState(params.get("kind") ?? "all");
-  const [sort, setSort] = useState("featured");
-  const [platform, setPlatform] = useState("all");
+  const queryText = params.get("q") ?? "";
+  const [q, setQ] = useState(queryText);
+  // Keep the text input synchronous while App Router catches up with history changes.
+  useEffect(() => {
+    if (queryText === (new URLSearchParams(location.search).get("q") ?? ""))
+      setQ(queryText);
+  }, [queryText]);
+  const kind =
+    ["physical", "digital"].find((k) => params.get("kind") === k) ?? "all";
+  const sort = params.get("sort") ?? "featured";
+  const platform = params.get("platform") ?? "all";
+  function update(key?: string, value?: string) {
+    const query = new URLSearchParams(key ? location.search : "");
+    if (!key || key === "q") setQ(value ?? "");
+    if (key) {
+      if (value && (key === "q" || !["all", "featured"].includes(value)))
+        query.set(key, value);
+      else query.delete(key);
+    }
+    const next = query.toString();
+    window.history.replaceState(
+      null,
+      "",
+      location.pathname + (next ? "?" + next : ""),
+    );
+  }
+  const term = searchKey(q);
   const filtered = products
     .filter(
       (p) =>
-        (!category || p.category === category) &&
+        (!category || p.category === category.slug) &&
         (kind === "all" || p.kind === kind) &&
         (platform === "all" || p.platform === platform) &&
-        `${p.name[lang]} ${p.platform}`.toLowerCase().includes(q.toLowerCase()),
+        [p.name.fa, p.name.en, p.platform].some((field) =>
+          searchKey(field).includes(term),
+        ),
     )
     .sort((a, b) =>
       sort === "low"
@@ -47,7 +77,7 @@ function CatalogContent({ category }: { category?: string }) {
     );
   return (
     <div className="container page">
-      <h1>{t(lang, "فروشگاه", "Shop")}</h1>
+      <h1>{category?.name[lang] ?? t(lang, "فروشگاه", "Shop")}</h1>
       <div className="filters">
         <label className="search-field">
           <Search size={20} />
@@ -55,13 +85,13 @@ function CatalogContent({ category }: { category?: string }) {
             aria-label={t(lang, "جستجو", "Search")}
             placeholder={t(lang, "جستجوی محصولات...", "Search products...")}
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => update("q", e.target.value)}
           />
         </label>
         <select
           aria-label={t(lang, "نوع محصول", "Product type")}
           value={kind}
-          onChange={(e) => setKind(e.target.value)}
+          onChange={(e) => update("kind", e.target.value)}
         >
           <option value="all">{t(lang, "همه محصولات", "All products")}</option>
           <option value="physical">{t(lang, "فیزیکی", "Physical")}</option>
@@ -70,7 +100,7 @@ function CatalogContent({ category }: { category?: string }) {
         <select
           aria-label={t(lang, "پلتفرم", "Platform")}
           value={platform}
-          onChange={(e) => setPlatform(e.target.value)}
+          onChange={(e) => update("platform", e.target.value)}
         >
           <option value="all">
             {t(lang, "همه پلتفرم‌ها", "All platforms")}
@@ -82,16 +112,24 @@ function CatalogContent({ category }: { category?: string }) {
         <select
           aria-label={t(lang, "مرتب‌سازی", "Sort")}
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          onChange={(e) => update("sort", e.target.value)}
         >
           <option value="featured">{t(lang, "پیشنهادی", "Featured")}</option>
           <option value="low">{t(lang, "ارزان‌ترین", "Lowest price")}</option>
           <option value="high">{t(lang, "گران‌ترین", "Highest price")}</option>
         </select>
       </div>
-      <p className="muted">
-        {filtered.length} {t(lang, "محصول", "products")}
-      </p>
+      <div className="filter-status">
+        <p className="muted" aria-live="polite">
+          {filtered.length.toLocaleString(lang)}{" "}
+          {t(lang, "محصول", filtered.length === 1 ? "product" : "products")}
+        </p>
+        {params.size > 0 && (
+          <button onClick={() => update()}>
+            {t(lang, "پاک کردن فیلترها", "Clear filters")}
+          </button>
+        )}
+      </div>
       {filtered.length ? (
         <div className="product-grid">
           {filtered.map((p) => (
@@ -115,7 +153,11 @@ export function Detail({ product: p }: { product: Product }) {
         <ChevronLeft size={16} />
       </Link>
       <div className="detail">
-        <div className="detail-image">
+        <div
+          className="detail-image"
+          data-kind={p.kind}
+          data-edition={p.edition}
+        >
           <img src={p.image} alt={p.name[lang]} width={640} height={560} />
         </div>
         <div className="detail-copy">
@@ -159,6 +201,7 @@ export function Detail({ product: p }: { product: Product }) {
             </button>
             <button
               className="secondary-button"
+              aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
               aria-pressed={favorite.includes(p.id)}
               onClick={() => toggle(p.id)}
             >
@@ -233,17 +276,11 @@ export function CartPage() {
     </div>
   );
 }
-const schema = z.object({
-  name: z.string().trim().min(2),
-  phone: z.string().regex(/^[0-9+]{8,15}$/),
-  address: z.string().optional(),
-  coupon: z.string().optional(),
-});
 export function CheckoutPage() {
   const { cart, products, lang, checkout, phone } = useStore();
   const [result, setResult] = useState<Order>();
   const [fail, setFail] = useState(false);
-  const [invalid, setInvalid] = useState(false);
+
   const [coupon, setCoupon] = useState("");
   const [mode, setMode] = useState("success");
   const shipping = cart.some(
@@ -251,20 +288,18 @@ export function CheckoutPage() {
   );
   const {
     register,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<{ name: string; phone: string; address: string }>({
     defaultValues: { name: "", phone, address: "" },
   });
-  function submit(data: { name: string; phone: string; address: string }) {
-    setInvalid(false);
-    if (
-      !schema.safeParse(data).success ||
-      (shipping && data.address.trim().length < 5)
-    ) {
-      setInvalid(true);
-      return;
-    }
+  useEffect(() => {
+    if (phone) setValue("phone", phone);
+  }, [phone, setValue]);
+  const badCoupon = !!coupon.trim() && !isCouponValid(coupon);
+  function submit() {
+    if (badCoupon) return;
     if (mode === "fail") {
       setFail(true);
       return;
@@ -312,10 +347,16 @@ export function CheckoutPage() {
             </p>
             <label>
               {t(lang, "نام نمونه", "Sample name")}
-              <input {...register("name", { required: true })} />
+              <input
+                {...register("name", { validate: (v) => v.trim().length >= 2 })}
+              />
               {errors.name && (
                 <small role="alert">
-                  {t(lang, "نام را وارد کنید", "Enter a name")}
+                  {t(
+                    lang,
+                    "نام را با حداقل دو حرف وارد کنید",
+                    "Enter at least two characters",
+                  )}
                 </small>
               )}
             </label>
@@ -324,38 +365,77 @@ export function CheckoutPage() {
               <input
                 dir="ltr"
                 type="tel"
-                {...register("phone", { required: true })}
+                placeholder="09120000000"
+                aria-invalid={!!errors.phone}
+                {...register("phone", { validate: validMobile })}
               />
+              {errors.phone && (
+                <small role="alert">
+                  {t(
+                    lang,
+                    "شماره موبایل را با ۰۹ و ۱۱ رقم وارد کنید.",
+                    "Enter an Iranian mobile number starting with 09.",
+                  )}
+                </small>
+              )}
             </label>
             {shipping && (
               <label>
                 {t(lang, "آدرس ارسال نمونه", "Sample shipping address")}
-                <textarea {...register("address", { required: true })} />
+                <textarea
+                  aria-invalid={!!errors.address}
+                  {...register("address", {
+                    validate: (v) => v.trim().length >= 5,
+                  })}
+                />
+                {errors.address && (
+                  <small role="alert">
+                    {t(
+                      lang,
+                      "نشانی را با حداقل پنج حرف وارد کنید.",
+                      "Enter at least five characters for the address.",
+                    )}
+                  </small>
+                )}
               </label>
             )}
             <label>
               {t(lang, "کد تخفیف (POOD10)", "Coupon (POOD10)")}
               <input
+                dir="ltr"
+                aria-invalid={badCoupon}
                 value={coupon}
-                onChange={(e) => setCoupon(e.target.value)}
+                onChange={(e) => setCoupon(normalizeDigits(e.target.value))}
               />
+              {badCoupon ? (
+                <small role="alert">
+                  {t(
+                    lang,
+                    "کد معتبر نیست. آن را اصلاح یا حذف کنید.",
+                    "Invalid coupon. Correct or remove it.",
+                  )}
+                </small>
+              ) : (
+                coupon.trim() && (
+                  <small className="stock" role="status">
+                    {t(lang, "۱۰٪ تخفیف اعمال شد", "10% discount applied")}
+                  </small>
+                )
+              )}
             </label>
             <label>
               {t(lang, "نتیجه درگاه آزمایشی", "Test gateway result")}
-              <select value={mode} onChange={(e) => setMode(e.target.value)}>
+              <select
+                value={mode}
+                onChange={(e) => {
+                  setMode(e.target.value);
+                  setFail(false);
+                }}
+              >
                 <option value="success">{t(lang, "موفق", "Success")}</option>
                 <option value="fail">{t(lang, "ناموفق", "Failure")}</option>
               </select>
             </label>
-            {invalid && (
-              <p role="alert">
-                {t(
-                  lang,
-                  "اطلاعات نمونه را کامل کنید.",
-                  "Complete sample details.",
-                )}
-              </p>
-            )}
             {fail && (
               <p role="alert">
                 {t(
@@ -367,7 +447,7 @@ export function CheckoutPage() {
             )}
           </div>
           <Summary coupon={coupon}>
-            <button className="button" type="submit">
+            <button className="button" type="submit" disabled={badCoupon}>
               {t(lang, "پرداخت آزمایشی", "Simulate payment")}
             </button>
           </Summary>
@@ -405,7 +485,7 @@ export function LoginPage() {
               e.preventDefault();
               setError("");
               if (!sent) {
-                if (!/^09\d{9}$/.test(mobile)) {
+                if (!validMobile(mobile)) {
                   setError(
                     t(
                       lang,
@@ -415,6 +495,7 @@ export function LoginPage() {
                   );
                   return;
                 }
+                setMobile(normalizeMobile(mobile));
                 setSent(true);
               } else if (code === "123456") {
                 login(mobile);
@@ -429,7 +510,7 @@ export function LoginPage() {
                   inputMode="tel"
                   placeholder="09120000000"
                   value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
+                  onChange={(e) => setMobile(normalizeDigits(e.target.value))}
                 />
               </label>
             ) : (
@@ -438,12 +519,19 @@ export function LoginPage() {
                 <input
                   dir="ltr"
                   inputMode="numeric"
+                  key="otp"
+                  autoFocus
                   autoComplete="one-time-code"
                   maxLength={6}
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => setCode(normalizeDigits(e.target.value))}
                 />
               </label>
+            )}
+            {sent && (
+              <p className="muted" dir="ltr">
+                {mobile}
+              </p>
             )}
             {error && <p role="alert">{error}</p>}
             <button className="button">
@@ -456,6 +544,7 @@ export function LoginPage() {
                 type="button"
                 className="secondary-button"
                 onClick={() => {
+                  setError("");
                   setSent(false);
                   setCode("");
                 }}
@@ -495,7 +584,7 @@ export function AccountPage() {
   );
 }
 export function OrdersPage() {
-  const { lang, orders } = useStore();
+  const { lang, orders, products } = useStore();
   return (
     <div className="container page">
       <h1>{t(lang, "سفارش‌های آزمایشی", "Demo orders")}</h1>
@@ -503,6 +592,28 @@ export function OrdersPage() {
         orders.map((o) => (
           <article key={o.id} className="form-panel order">
             <h2>{o.id}</h2>
+            <time dateTime={o.createdAt}>
+              {new Date(o.createdAt).toLocaleDateString(lang, {
+                dateStyle: "medium",
+              })}
+            </time>
+            <ul>
+              {o.lines.map((line) => {
+                const product = products.find((p) => p.id === line.productId);
+                const variant = product?.variants.find(
+                  (v) => v.id === line.variantId,
+                );
+                return (
+                  <li key={JSON.stringify([line.productId, line.variantId])}>
+                    <span>
+                      {product?.name[lang] ?? line.productId} ·{" "}
+                      {variant?.label[lang] ?? line.variantId}
+                    </span>
+                    <b>× {line.quantity.toLocaleString(lang)}</b>
+                  </li>
+                );
+              })}
+            </ul>
             <p>
               {money(lang, o.total)} ·{" "}
               {t(lang, "پرداخت آزمایشی موفق", "Simulated payment successful")}

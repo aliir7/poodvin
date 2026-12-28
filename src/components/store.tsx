@@ -28,7 +28,14 @@ import {
 import type { CartLine, Locale, Order, Product } from "@/commerce/contracts";
 import { money, t } from "@/lib/i18n";
 import { totals } from "@/commerce/cart";
+import {
+  restoreDemo,
+  storageKey,
+  empty,
+  type Saved,
+} from "@/commerce/demo-storage";
 type Store = {
+  ready: boolean;
   lang: Locale;
   products: Product[];
   cart: CartLine[];
@@ -48,13 +55,16 @@ export const useStore = () => {
   if (!c) throw Error("Missing store");
   return c;
 };
-type Saved = {
-  cart: CartLine[];
-  favorite: string[];
-  orders: Order[];
-  phone: string;
-};
-const empty: Saved = { cart: [], favorite: [], orders: [], phone: "" };
+function demoId() {
+  return (
+    "DEMO-" +
+    Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    )
+      .join("")
+      .toUpperCase()
+  );
+}
 export function StoreProvider({
   children,
   products,
@@ -67,40 +77,24 @@ export function StoreProvider({
   const [saved, setSaved] = useState<Saved>(empty);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
+  const [temporary, setTemporary] = useState(false);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("poodvin-demo-v1");
-      if (raw) {
-        const v = JSON.parse(raw) as Saved;
-        if (
-          Array.isArray(v.cart) &&
-          Array.isArray(v.favorite) &&
-          Array.isArray(v.orders) &&
-          typeof v.phone === "string"
-        )
-          setSaved({
-            ...v,
-            cart: v.cart.filter((l) =>
-              products.some(
-                (p) =>
-                  p.id === l.productId &&
-                  p.variants.some(
-                    (x) =>
-                      x.id === l.variantId &&
-                      Number.isInteger(l.quantity) &&
-                      l.quantity > 0 &&
-                      l.quantity <= x.stock,
-                  ),
-              ),
-            ),
-          });
-      }
-    } catch {}
+      const raw = localStorage.getItem(storageKey);
+      if (raw) setSaved(restoreDemo(raw, products));
+    } catch {
+      setTemporary(true);
+    }
     setReady(true);
   }, [products]);
   useEffect(() => {
-    if (ready) localStorage.setItem("poodvin-demo-v1", JSON.stringify(saved));
-  }, [ready, saved]);
+    if (!ready || temporary) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+    } catch {
+      setTemporary(true);
+    }
+  }, [ready, saved, temporary]);
   useEffect(() => {
     if (notice) {
       const timer = setTimeout(() => setNotice(""), 2200);
@@ -136,7 +130,16 @@ export function StoreProvider({
     const stock =
       products.find((p) => p.id === id)?.variants.find((v) => v.id === variant)
         ?.stock ?? 0;
-    if (!stock) return;
+    if (
+      !stock ||
+      saved.cart.some(
+        (l) =>
+          l.productId === id && l.variantId === variant && l.quantity >= stock,
+      )
+    ) {
+      setNotice(t(lang, "به سقف موجودی این نسخه رسیدی", "Stock limit reached"));
+      return;
+    }
     setSaved((s) => {
       const line = s.cart.find(
         (l) => l.productId === id && l.variantId === variant,
@@ -158,7 +161,7 @@ export function StoreProvider({
     if (!saved.cart.length) throw Error("Empty cart");
     const summary = totals(saved.cart, products, coupon);
     const order: Order = {
-      id: "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+      id: demoId(),
       lines: saved.cart,
       total: summary.total,
       status: "paid-demo",
@@ -168,7 +171,7 @@ export function StoreProvider({
         return p?.kind === "digital"
           ? Array.from({ length: l.quantity }, () => ({
               name: p.name[lang],
-              code: "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+              code: demoId(),
             }))
           : [];
       }),
@@ -182,6 +185,7 @@ export function StoreProvider({
         lang,
         products,
         ...saved,
+        ready,
         add,
         qty,
         toggle: (id) =>
@@ -196,6 +200,15 @@ export function StoreProvider({
         logout: () => setSaved((s) => ({ ...s, phone: "" })),
       }}
     >
+      {temporary && (
+        <p className="demo-note" role="status">
+          {t(
+            lang,
+            "ذخیره‌سازی مرورگر در دسترس نیست. اطلاعات این دمو با بارگذاری دوباره پاک می‌شود.",
+            "Browser storage unavailable. Demo data will reset on reload.",
+          )}
+        </p>
+      )}
       {children}
       {notice && (
         <div className="toast" role="status">
@@ -205,25 +218,61 @@ export function StoreProvider({
     </Context.Provider>
   );
 }
+function Brand() {
+  const { lang } = useStore();
+  return (
+    <Link href={"/" + lang} className="brand" dir="ltr">
+      <svg
+        aria-hidden="true"
+        width="38"
+        height="38"
+        viewBox="-4 -4 56 56"
+        fill="none"
+        strokeWidth="6.8"
+      >
+        <path
+          stroke="#267aff"
+          d="M17 15a9 9 0 1 1 14 0L17 33a9 9 0 1 0 14 0Z"
+        />
+        <path
+          stroke="#a3e635"
+          d="M15 31a9 9 0 1 1 0-14l18 14a9 9 0 1 0 0-14Z"
+        />
+        <path stroke="#267aff" d="M19 30l10-12" />
+      </svg>
+      POODVIN
+    </Link>
+  );
+}
 export function Shell({ children }: { children: ReactNode }) {
   const { lang, cart, favorite } = useStore();
   const [menu, setMenu] = useState(false);
-  const path = usePathname();
+  const path = usePathname().replace(/\/$/, "") || "/";
+  useEffect(() => {
+    if (!menu) return;
+    function close(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenu(false);
+    }
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menu]);
   const base = "/" + lang;
   const other = lang === "fa" ? "en" : "fa";
   return (
     <>
       <header className="header">
         <div className="container header-inner">
-          <Link href={base} className="brand">
-            POODVIN
-            <span className="brand-dot" />
-          </Link>
+          <Brand />
           <nav
             className="desktop-nav"
             aria-label={t(lang, "ناوبری", "Navigation")}
           >
-            <Link href={base}>{t(lang, "خانه", "Home")}</Link>
+            <Link
+              href={base}
+              aria-current={path === "/" || path === base ? "page" : undefined}
+            >
+              {t(lang, "خانه", "Home")}
+            </Link>
             <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
             <Link href={base + "/shop?kind=digital"}>
               {t(lang, "بازی دیجیتال", "Digital games")}
@@ -284,7 +333,8 @@ export function Shell({ children }: { children: ReactNode }) {
             {[
               ["", "خانه", "Home"],
               ["/shop", "فروشگاه", "Shop"],
-              ["/search", "جستجو", "Search"],
+              ["/shop?kind=digital", "بازی دیجیتال", "Digital games"],
+              ["/about", "درباره ما", "About"],
               ["/wishlist", "علاقه‌مندی", "Wishlist"],
               ["/account", "حساب", "Account"],
             ].map(([p, fa, en]) => (
@@ -301,7 +351,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="benefits">
             {[
               [Truck, "ارسال تجهیزات", "Gear delivery"],
-              [ShieldCheck, "خرید آزمایشی امن", "Demo purchase"],
+              [ShieldCheck, "پرداخت آزمایشی", "Demo purchase"],
               [Headphones, "راهنمای خرید", "Shopping guide"],
             ].map(([Icon, fa, en]) => {
               const I = Icon as typeof Truck;
@@ -315,10 +365,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className="footer-content">
             <div>
-              <Link className="brand" href={base}>
-                POODVIN
-                <span className="brand-dot" />
-              </Link>
+              <Brand />
               <p>{t(lang, "تجربه‌ای فراتر از بازی", "Beyond the game")}</p>
               <small>
                 {t(
@@ -354,7 +401,15 @@ export function Shell({ children }: { children: ReactNode }) {
         ].map(([Icon, p, fa, en]) => {
           const I = Icon as typeof Gamepad2;
           return (
-            <Link key={String(p)} href={base + String(p)}>
+            <Link
+              key={String(p)}
+              href={base + String(p)}
+              aria-current={
+                path === base + String(p) || (path === "/" && !p)
+                  ? "page"
+                  : undefined
+              }
+            >
               <I size={21} />
               {t(lang, String(fa), String(en))}
             </Link>
@@ -365,9 +420,13 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 export function ProductCard({ product: p }: { product: Product }) {
-  const { lang, toggle, favorite, add } = useStore();
+  const { lang, toggle, favorite, add, ready } = useStore();
   return (
-    <article className="product-card">
+    <article
+      className="product-card"
+      data-kind={p.kind}
+      data-edition={p.edition}
+    >
       <Link className="product-visual" href={"/" + lang + "/product/" + p.slug}>
         <img
           src={p.image}
@@ -386,7 +445,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       </Link>
       <button
         className="favorite"
-        aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
+        aria-label={t(lang, "علاقه‌مندی", "Wishlist") + " · " + p.name[lang]}
         aria-pressed={favorite.includes(p.id)}
         onClick={() => toggle(p.id)}
       >
@@ -396,7 +455,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         />
       </button>
       <div className="product-info">
-        <small>{p.platform}</small>
+        <small dir="ltr">{p.platform}</small>
         <Link href={"/" + lang + "/product/" + p.slug}>
           <h3>{p.name[lang]}</h3>
         </Link>
@@ -404,9 +463,11 @@ export function ProductCard({ product: p }: { product: Product }) {
           <strong>{money(lang, p.price)}</strong>
           <button
             className="square-button"
-            aria-label={t(lang, "افزودن به سبد", "Add to cart")}
-            onClick={() => add(p.id, "standard")}
-            disabled={!p.stock}
+            aria-label={
+              t(lang, "افزودن به سبد", "Add to cart") + " · " + p.name[lang]
+            }
+            onClick={() => add(p.id, p.variants[0].id)}
+            disabled={!ready || !p.variants[0]?.stock}
           >
             <Plus size={21} />
           </button>
@@ -462,14 +523,14 @@ export function CartLines() {
             </div>
             <div className="quantity">
               <button
-                aria-label="-"
+                aria-label={t(lang, "کاهش تعداد", "Decrease quantity")}
                 onClick={() => qty(l.productId, l.variantId, l.quantity - 1)}
               >
                 <Minus size={16} />
               </button>
-              <span>{l.quantity}</span>
+              <span>{l.quantity.toLocaleString(lang)}</span>
               <button
-                aria-label="+"
+                aria-label={t(lang, "افزایش تعداد", "Increase quantity")}
                 disabled={l.quantity >= v.stock}
                 onClick={() => qty(l.productId, l.variantId, l.quantity + 1)}
               >

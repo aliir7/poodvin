@@ -10,6 +10,7 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (!(await commerce.categories()).some((c) => c.slug === slug)) notFound();
-  return <Catalog category={slug} />;
+  const category = (await commerce.categories()).find((c) => c.slug === slug);
+  if (!category) notFound();
+  return <Catalog category={category} />;
 }

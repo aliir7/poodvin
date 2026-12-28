@@ -18,11 +18,10 @@ export default async function Home({
   return (
     <>
       <section className="hero">
-        <div className="hero-shape" />
         <div className="container hero-inner">
           <div className="hero-copy">
             <div className="eyebrow">
-              <span /> {t(lang, "نسل بعدی تجربه بازی", "NEXT LEVEL GAMING")}
+              <span /> {t(lang, "فروشگاه گیمینگ پودوین", "POODVIN GAMING")}
             </div>
             <h1>
               {t(lang, "بازی را", "Play")}
@@ -32,13 +31,13 @@ export default async function Home({
             <p>
               {t(
                 lang,
-                "تجهیزات حرفه‌ای، بازی‌های دیجیتال و هرآنچه برای ساختن تجربه‌ای متفاوت نیاز داری.",
+                "از کیبورد و هدست تا بازی‌های دیجیتال، هر چیزی که برای ستاپ بعدی‌ات می‌خواهی اینجاست.",
                 "Performance gear, digital games and everything you need to elevate your setup.",
               )}
             </p>
             <div className="hero-actions">
               <Link href={base + "/shop"} className="button">
-                {t(lang, "کشف فروشگاه", "Explore the store")}
+                {t(lang, "ورود به فروشگاه", "Explore the store")}
                 <ArrowUpRight size={20} />
               </Link>
               <Link
@@ -58,21 +57,42 @@ export default async function Home({
                 "دسته بازی با نور آبی",
                 "Gaming controller with blue lighting",
               )}
-              width={960}
-              height={680}
+              width={1250}
+              height={833}
               fetchPriority="high"
             />
           </div>
         </div>
+        <svg
+          className="hero-ribbon"
+          viewBox="0 0 1440 150"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="wave" x1="0" x2="1" y1="0" y2="0.2">
+              <stop stopColor="#0d3ca4" />
+              <stop offset=".31" stopColor="#1473ff" />
+              <stop offset=".61" stopColor="#1730ab" />
+              <stop offset=".86" stopColor="#0eb5fc" />
+              <stop offset="1" stopColor="#adf42a" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#wave)" d="M0 16 C445 315 878 -59 1440 93 V150 H0Z" />
+          <path fill="#102457" d="M0 75 C464 244 950 -51 1440 117 V150 H0Z" />
+          <path fill="var(--bg)" d="M0 56 C490 296 950 -15 1440 112 V151 H0Z" />
+          <path
+            fill="none"
+            stroke="url(#wave)"
+            strokeWidth="1.5"
+            d="M0 112 C545 240 993 8 1440 132"
+          />
+        </svg>
       </section>
       <section className="container category-section">
-        <SectionTitle
-          fa="دنیای بازی خودت را بساز"
-          en="Build your world"
-          href="/shop"
-        />
+        <SectionTitle fa="دسته‌بندی‌ها" en="Categories" href="/shop" />
         <div className="category-grid">
-          {categories.map((c, i) => (
+          {categories.map((c) => (
             <Link
               className="category-card"
               key={c.slug}
@@ -119,17 +139,11 @@ export default async function Home({
         <div className="campaign">
           <div>
             <span className="eyebrow">
-              {t(lang, "آماده مرحله بعد؟", "READY FOR THE NEXT LEVEL?")}
+              {t(lang, "هدست بی‌سیم نوا", "NOVA WIRELESS")}
             </span>
-            <h2>
-              {t(
-                lang,
-                "هر لحظه، یک تجربه تازه.",
-                "Every moment, a new experience.",
-              )}
-            </h2>
-            <Link className="button" href={base + "/category/headsets"}>
-              {t(lang, "مشاهده هدست‌ها", "Explore headsets")}
+            <h2>{t(lang, "صدای هر قدم را بشنو.", "Hear every step.")}</h2>
+            <Link className="button" href={base + "/product/nova-headset"}>
+              {t(lang, "مشاهده هدست نوا", "Explore Nova")}
               <ArrowUpRight size={18} />
             </Link>
           </div>

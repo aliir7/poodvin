@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { t } from "@/lib/i18n";
 import type { Locale } from "@/commerce/contracts";
 export default async function Page({
@@ -8,15 +9,18 @@ export default async function Page({
   const { lang } = await params;
   return (
     <div className="container page">
-      <h1>{t(lang, "پودوین", "Poodvin")} · about</h1>
+      <h1>{t(lang, "درباره پودوین", "About Poodvin")}</h1>
       <div className="form-panel">
         <p>
           {t(
             lang,
-            "پودوین یک فروشگاه نمایشی برای تجربه خرید تجهیزات و بازی‌های دیجیتال است. هیچ سفارش، پرداخت یا خدمات واقعی ارائه نمی‌شود.",
-            "Poodvin is a demo storefront for gaming gear and digital games. No real orders, payments or services are provided.",
+            "پودوین یک قالب فروشگاهی دو‌زبانه است. در این دمو می‌توانی تجهیزات را کنار بازی‌های دیجیتال در یک سبد بگذاری و مسیر خرید را تا دریافت کد نمونه امتحان کنی. سفارش‌ها فقط در همین مرورگر ذخیره می‌شوند.",
+            "Poodvin is a bilingual storefront template. Try ordering gear and games together, then find your sample game codes in Orders. Demo orders stay in this browser.",
           )}
         </p>
+        <Link className="back" href={"/" + lang + "/shop"}>
+          {t(lang, "ورود به فروشگاه", "Browse the store")}
+        </Link>
       </div>
     </div>
   );

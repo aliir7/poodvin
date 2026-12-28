@@ -13,6 +13,7 @@ export interface Product {
   name: Localized;
   description: Localized;
   category: string;
+  edition?: "deluxe";
   kind: ProductKind;
   image: string;
   price: number;

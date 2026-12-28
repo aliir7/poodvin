@@ -36,16 +36,15 @@ function item(
   price: number,
   kind: Product["kind"],
   platform: string,
+  description: Product["description"],
   stock = 12,
 ): Product {
   return {
     id,
     slug: id,
+    edition: id === "horizon-deluxe" ? "deluxe" : undefined,
     name: text(fa, en),
-    description: text(
-      "طراحی شده برای تجربه بازی بهتر. این محصول و مشخصات آن بخشی از فروشگاه آزمایشی پودوین هستند.",
-      "Designed for a better gaming experience. This product and its specifications are illustrative demo data.",
-    ),
+    description,
     category,
     image: "/images/" + image + ".webp",
     price,
@@ -53,10 +52,25 @@ function item(
     platform,
     stock,
     variants: [
-      { id: "standard", label: text("استاندارد", "Standard"), price, stock },
+      {
+        id: "standard",
+        label:
+          id === "arc-credit"
+            ? text("۵۰۰ هزار تومانی", "500k Toman")
+            : id === "horizon-deluxe"
+              ? text("ویژه", "Deluxe")
+              : text("استاندارد", "Standard"),
+        price,
+        stock,
+      },
       {
         id: "pro",
-        label: text("نسخه ویژه", "Special edition"),
+        label:
+          id === "arc-credit"
+            ? text("۷۰۰ هزار تومانی", "700k Toman")
+            : id === "horizon-deluxe"
+              ? text("کلکسیونی", "Collector’s edition")
+              : text("نسخه ویژه", "Special edition"),
         price: price + 200000,
         stock: stock ? 4 : 0,
       },
@@ -73,6 +87,10 @@ export const products: Product[] = [
     3290000,
     "physical",
     "PC / PS",
+    text(
+      "گوشی‌های نرم و میکروفون جداشونده برای بازی‌های تیمی. نسخه ویژه یک پایه رومیزی هم دارد.",
+      "Soft ear cushions and a detachable mic for team play. The special edition includes a desk stand.",
+    ),
   ),
   item(
     "orbit-keyboard",
@@ -83,6 +101,10 @@ export const products: Product[] = [
     4790000,
     "physical",
     "PC",
+    text(
+      "کلیدهای مکانیکال و نور پس‌زمینه قابل تنظیم. نسخه ویژه همراه با تکیه‌گاه مچ عرضه می‌شود.",
+      "Mechanical switches and adjustable backlighting. The special edition adds a wrist rest.",
+    ),
   ),
   item(
     "pulse-mouse",
@@ -93,6 +115,10 @@ export const products: Product[] = [
     1890000,
     "physical",
     "PC",
+    text(
+      "بدنه سبک با دو کلید جانبی و امکان تغییر حساسیت حین بازی. نسخه ویژه یک پد موس هم دارد.",
+      "A lightweight shell, two side buttons and on-the-fly sensitivity adjustment. The special edition includes a mouse pad.",
+    ),
   ),
   item(
     "axis-console",
@@ -103,6 +129,10 @@ export const products: Product[] = [
     26900000,
     "physical",
     "Console",
+    text(
+      "کنسول خانگی با یک دسته بی‌سیم. برای بازی دونفره، نسخه ویژه با دسته دوم را انتخاب کن.",
+      "Home console with one wireless controller. Pick the special edition for a second controller for couch co-op.",
+    ),
   ),
   item(
     "lost-horizon",
@@ -113,6 +143,10 @@ export const products: Product[] = [
     790000,
     "digital",
     "PC",
+    text(
+      "در یک سیاره یخ‌زده مسیر بازگشت را پیدا کن. نسخه ویژه موسیقی متن بازی را هم دارد.",
+      "Find your way home across a frozen planet. The special edition includes the original soundtrack.",
+    ),
   ),
   item(
     "neon-rush",
@@ -123,6 +157,10 @@ export const products: Product[] = [
     590000,
     "digital",
     "PC",
+    text(
+      "در خیابان‌های بارانی شهر مسابقه بده. نسخه ویژه شامل سه خودروی اضافه است.",
+      "Race through rain-soaked streets. The special edition adds three cars to your garage.",
+    ),
   ),
   item(
     "horizon-deluxe",
@@ -133,6 +171,10 @@ export const products: Product[] = [
     1290000,
     "digital",
     "PC",
+    text(
+      "بازی اصلی همراه با فصل داستانی دوم و موسیقی متن. نسخه کلکسیونی شامل کتاب هنری دیجیتال است.",
+      "The base game, second story chapter and soundtrack. The collector’s edition adds a digital art book.",
+    ),
   ),
   item(
     "arc-credit",
@@ -143,6 +185,10 @@ export const products: Product[] = [
     500000,
     "digital",
     "PC",
+    text(
+      "اعتبار آزمایشی آرک برای خرید بازی. کد نمونه پس از پرداخت آزمایشی در سفارش‌ها نمایش داده می‌شود.",
+      "Sample credit for the Arc game store. Find your demo code in Orders after simulated payment.",
+    ),
   ),
 ];
 export const demoAdapter: CommerceAdapter = {
