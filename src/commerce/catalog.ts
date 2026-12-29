@@ -16,7 +16,9 @@ export function queryProducts(
   const term = searchKey(query.q ?? "");
   const filtered = products.filter(
     (p) =>
-      (!query.category || p.category === query.category) &&
+      (!query.category ||
+        p.category === query.category ||
+        p.categorySlugs?.includes(query.category)) &&
       (!query.kind || p.kind === query.kind) &&
       (!query.platform || p.platform === query.platform) &&
       [p.name.fa, p.name.en, p.platform].some((field) =>

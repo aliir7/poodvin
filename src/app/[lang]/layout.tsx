@@ -20,8 +20,8 @@ export async function generateMetadata({
     },
     description:
       lang === "fa"
-        ? "دموی فروشگاه تجهیزات و بازی‌های دیجیتال پودوین"
-        : "Poodvin gaming gear and digital games demo storefront",
+        ? "فروشگاه تجهیزات و بازی‌های دیجیتال پودوین"
+        : "Poodvin gaming gear and digital games storefront",
   };
 }
 export function generateStaticParams() {
@@ -42,6 +42,7 @@ export default async function Layout({
       <body>
         <StoreProvider
           capabilities={commerce.capabilities}
+          provider={commerce.provider}
           products={products}
           lang={lang as Locale}
         >

@@ -1,6 +1,6 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.2.0.
+Headless commerce storefront — Gaming demo v0.3.0.
 
 ## Local development
 
@@ -12,6 +12,10 @@ npm run dev
 ```
 
 Open http://localhost:3000/fa/ (Persian) or /en/ (English).
+
+## Commerce provider
+
+Copy .env.example to .env.local and configure the provider. See [integration instructions and REST contract](docs/integrations/commerce-contract.md). Never use NEXT_PUBLIC for credentials.
 
 ## Demo journey
 
@@ -37,11 +41,11 @@ For the static browser suite, serve `out/` with directory indexes and set `TEST_
 ## Deployment
 
 - Node: npm run build, then npm start.
-- Static: npm run build:static, then serve out/ with directory-index support. Dynamic product and category URLs are generated at build time. New product pages require rebuilding. Live price and stock require a future external commerce API.
-- Docker: docker build -t poodvin . && docker run --rm -p 3000:3000 poodvin.
+- Static: npm run build:static, then serve out/ with directory-index support. Dynamic product and category URLs are generated at build time. New product pages require rebuilding. Remote catalogs are built from the selected API. Price and stock are build-time snapshots in both profiles.
+- Docker (Demo): docker build -t poodvin . && docker run --rm -p 3000:3000 poodvin. For remote catalogs use BuildKit: docker build --secret id=poodvin_env,src=.env.local -t poodvin .; start with docker run --env-file .env.local --rm -p 3000:3000 poodvin.
 
 ## Scope
 
-Demo Adapter only. WooCommerce and custom REST integrations are planned, not implemented. Reviews are disabled by capability; actual OTP service and payment integration are out of scope for the demo. Prototype imagery is AI-generated, including fictional names, and needs similarity/licensing review before commercial distribution. The header and footer use a provisional interwoven mark. Final concept B lettering and vector refinement are pending. Font licenses are included.
+Demo, WooCommerce v3 catalog and Custom REST v1 catalog adapters are selectable via environment variables. Remote adapters are read-only in this release; checkout/account/orders are deliberately disabled outside Demo. Reviews are disabled by capability; actual OTP service and payment integration are out of scope for the demo. Prototype imagery is AI-generated, including fictional names, and needs similarity/licensing review before commercial distribution. The header and footer use a provisional interwoven mark. Final concept B lettering and vector refinement are pending. Font licenses are included.
 
 See [architecture](docs/architecture.md) and [commerce integration boundary](docs/integrations/commerce-contract.md) for decisions, current capabilities and integration requirements.

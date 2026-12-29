@@ -1,3 +1,33 @@
+// Server-side adapter selection. Only normalized public data crosses into client components.
+import "server-only";
 import { demoAdapter } from "./adapters/demo";
+import { createWooAdapter } from "./adapters/remote/woocommerce";
+import { createRestAdapter } from "./adapters/remote/rest";
+import { CommerceIntegrationError } from "./adapters/remote/http";
 import type { CommerceAdapter } from "./contracts";
-export const commerce: CommerceAdapter = demoAdapter;
+
+function select(): CommerceAdapter {
+  const provider = process.env.POODVIN_PROVIDER || "demo";
+  if (provider === "demo") return demoAdapter;
+  if (provider === "rest")
+    return createRestAdapter({
+      url: process.env.POODVIN_REST_URL ?? "",
+      token: process.env.POODVIN_REST_TOKEN,
+    });
+  if (provider === "woocommerce") {
+    const currency = process.env.POODVIN_WOO_CURRENCY;
+    if (currency !== "IRR" && currency !== "IRT")
+      throw new CommerceIntegrationError(
+        "configuration",
+        "WooCommerce currency",
+      );
+    return createWooAdapter({
+      url: process.env.POODVIN_WOO_URL ?? "",
+      key: process.env.POODVIN_WOO_KEY ?? "",
+      secret: process.env.POODVIN_WOO_SECRET ?? "",
+      currency,
+    });
+  }
+  throw new CommerceIntegrationError("configuration", "provider");
+}
+export const commerce = select();

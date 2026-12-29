@@ -9,6 +9,18 @@ import { Summary } from "./summary";
 
 export function CartPage() {
   const { cart, lang, capabilities } = useStore();
+  if (!capabilities.cart)
+    return (
+      <div className="container page">
+        <p>
+          {t(
+            lang,
+            "این قابلیت در فروشگاه متصل فعال نیست.",
+            "This feature is not available for the connected store.",
+          )}
+        </p>
+      </div>
+    );
   return (
     <div className="container page">
       <h1>{t(lang, "سبد خرید", "Shopping cart")}</h1>

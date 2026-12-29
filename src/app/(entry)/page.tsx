@@ -7,6 +7,7 @@ export default async function Index() {
   return (
     <StoreProvider
       capabilities={commerce.capabilities}
+      provider={commerce.provider}
       lang="fa"
       products={products}
     >

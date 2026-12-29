@@ -5,7 +5,19 @@ import { Empty } from "@/components/ui/empty";
 import { t } from "@/lib/i18n";
 
 export function WishlistPage() {
-  const { lang, products, favorite } = useStore();
+  const { lang, products, favorite, capabilities } = useStore();
+  if (!capabilities.wishlist)
+    return (
+      <div className="container page">
+        <p>
+          {t(
+            lang,
+            "این قابلیت در فروشگاه متصل فعال نیست.",
+            "This feature is not available for the connected store.",
+          )}
+        </p>
+      </div>
+    );
   return (
     <div className="container page">
       <h1>{t(lang, "علاقه‌مندی‌ها", "Wishlist")}</h1>

@@ -1,6 +1,7 @@
 import { commerce } from "@/commerce";
 import { Catalog } from "@/features/products/catalog";
 import { notFound } from "next/navigation";
+export const dynamicParams = false;
 export async function generateStaticParams() {
   return (await commerce.categories()).map((c) => ({ slug: c.slug }));
 }

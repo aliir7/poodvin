@@ -4,7 +4,19 @@ import { useStore } from "@/commerce/store-provider";
 import { t } from "@/lib/i18n";
 
 export function AccountPage() {
-  const { lang, phone, logout } = useStore();
+  const { lang, phone, logout, capabilities } = useStore();
+  if (!capabilities.otpDemo)
+    return (
+      <div className="container page">
+        <p>
+          {t(
+            lang,
+            "این قابلیت در فروشگاه متصل فعال نیست.",
+            "This feature is not available for the connected store.",
+          )}
+        </p>
+      </div>
+    );
   return (
     <div className="container page">
       <h1>{t(lang, "حساب کاربری", "Account")}</h1>

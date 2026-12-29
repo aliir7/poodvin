@@ -50,6 +50,15 @@ export function Detail({ product: p }: { product: Product }) {
               </button>
             ))}
           </div>
+          {!capabilities.cart && (
+            <p className="muted">
+              {t(
+                lang,
+                "قیمت و موجودی در زمان ساخت کاتالوگ",
+                "Price and availability at catalog build time",
+              )}
+            </p>
+          )}
           <p className="stock">
             {variant.stock
               ? t(lang, "موجود در انبار", "In stock")
@@ -66,6 +75,12 @@ export function Detail({ product: p }: { product: Product }) {
                 <ShoppingBag size={20} />
                 {t(lang, "افزودن به سبد", "Add to cart")}
               </button>
+            )}
+            {!capabilities.cart && p.purchaseUrl && (
+              <a className="button" href={p.purchaseUrl} rel="noreferrer">
+                <ShoppingBag size={20} />
+                {t(lang, "مشاهده در فروشگاه اصلی", "View at original store")}
+              </a>
             )}
             {capabilities.wishlist && (
               <button

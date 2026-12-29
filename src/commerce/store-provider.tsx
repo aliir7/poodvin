@@ -12,6 +12,7 @@ import type {
   CartQuote,
   CheckoutRequest,
   CommerceResult,
+  CommerceProvider,
   CommerceSnapshot,
   Locale,
   Order,
@@ -28,6 +29,7 @@ import { t } from "@/lib/i18n";
 
 type Store = CommerceSnapshot & {
   ready: boolean;
+  provider: CommerceProvider;
   lang: Locale;
   products: Product[];
   capabilities: Capabilities;
@@ -58,11 +60,13 @@ export function StoreProvider({
   products,
   lang,
   capabilities,
+  provider,
 }: {
   children: ReactNode;
   products: Product[];
   lang: Locale;
   capabilities: Capabilities;
+  provider: CommerceProvider;
 }) {
   const session = useRef<ReturnType<typeof createDemoSession> | null>(null);
   const [saved, setSaved] = useState<CommerceSnapshot>(empty);
@@ -71,6 +75,11 @@ export function StoreProvider({
   const [temporary, setTemporary] = useState(false);
 
   useEffect(() => {
+    if (provider !== "demo") {
+      setSaved(empty);
+      setReady(true);
+      return;
+    }
     let initial = empty;
     try {
       const raw = localStorage.getItem(storageKey);
@@ -84,7 +93,7 @@ export function StoreProvider({
     return () => {
       session.current = null;
     };
-  }, [products]);
+  }, [products, provider]);
 
   // Persist accepted mutations before a full page navigation can occur.
   function publish(snapshot: CommerceSnapshot) {
@@ -118,11 +127,15 @@ export function StoreProvider({
       value={{
         ...saved,
         ready,
+        provider,
         lang,
         products,
         capabilities,
         listProducts: (query) => queryProducts(products, query),
-        quote: (coupon) => quoteDemo(saved.cart, products, coupon),
+        quote: (coupon) =>
+          capabilities.cart
+            ? quoteDemo(saved.cart, products, coupon)
+            : { ok: false, code: "unsupported" },
         add: (id, variant) =>
           sync(
             session.current?.addItem(id, variant) ?? notReady,

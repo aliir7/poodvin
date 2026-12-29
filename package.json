@@ -1,11 +1,11 @@
 {
   "name": "poodvin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:static": "node scripts/build-static.mjs",
+    "build": "node scripts/build.mjs",
+    "build:static": "node scripts/build.mjs --static",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -13,6 +13,8 @@ export interface Product {
   name: Localized;
   description: Localized;
   category: string;
+  categorySlugs?: string[];
+  purchaseUrl?: string;
   edition?: "deluxe";
   kind: ProductKind;
   image: string;
@@ -48,7 +50,9 @@ export interface Capabilities {
   coupon: boolean;
   digitalDelivery: boolean;
 }
+export type CommerceProvider = "demo" | "woocommerce" | "rest";
 export interface CommerceAdapter {
+  provider: CommerceProvider;
   capabilities: Capabilities;
   // Full published catalog for build-time route generation.
   products(): Promise<Product[]>;

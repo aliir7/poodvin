@@ -193,6 +193,7 @@ export const products: Product[] = [
   ),
 ];
 export const demoAdapter: CommerceAdapter = {
+  provider: "demo",
   capabilities: {
     cart: true,
     checkout: true,

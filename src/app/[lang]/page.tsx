@@ -117,6 +117,7 @@ export default async function Home({
         <div className="product-grid">
           {products
             .filter((p) => p.kind === "physical")
+            .slice(0, 8)
             .map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -131,32 +132,35 @@ export default async function Home({
         <div className="product-grid">
           {products
             .filter((p) => p.kind === "digital")
+            .slice(0, 8)
             .map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
         </div>
       </section>
-      <section className="container">
-        <div className="campaign">
-          <div>
-            <span className="eyebrow">
-              {t(lang, "هدست بی‌سیم نوا", "NOVA WIRELESS")}
-            </span>
-            <h2>{t(lang, "صدای هر قدم را بشنو.", "Hear every step.")}</h2>
-            <Link className="button" href={base + "/product/nova-headset"}>
-              {t(lang, "مشاهده هدست نوا", "Explore Nova")}
-              <ArrowUpRight size={18} />
-            </Link>
+      {commerce.provider === "demo" && (
+        <section className="container">
+          <div className="campaign">
+            <div>
+              <span className="eyebrow">
+                {t(lang, "هدست بی‌سیم نوا", "NOVA WIRELESS")}
+              </span>
+              <h2>{t(lang, "صدای هر قدم را بشنو.", "Hear every step.")}</h2>
+              <Link className="button" href={base + "/product/nova-headset"}>
+                {t(lang, "مشاهده هدست نوا", "Explore Nova")}
+                <ArrowUpRight size={18} />
+              </Link>
+            </div>
+            <img
+              src="/images/headset.webp"
+              alt={t(lang, "هدست گیمینگ", "Gaming headset")}
+              width={440}
+              height={360}
+              loading="lazy"
+            />
           </div>
-          <img
-            src="/images/headset.webp"
-            alt={t(lang, "هدست گیمینگ", "Gaming headset")}
-            width={440}
-            height={360}
-            loading="lazy"
-          />
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

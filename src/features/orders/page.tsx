@@ -4,7 +4,19 @@ import { Empty } from "@/components/ui/empty";
 import { money, t } from "@/lib/i18n";
 
 export function OrdersPage() {
-  const { lang, orders, products } = useStore();
+  const { lang, orders, products, capabilities } = useStore();
+  if (!capabilities.otpDemo)
+    return (
+      <div className="container page">
+        <p>
+          {t(
+            lang,
+            "این قابلیت در فروشگاه متصل فعال نیست.",
+            "This feature is not available for the connected store.",
+          )}
+        </p>
+      </div>
+    );
   return (
     <div className="container page">
       <h1>{t(lang, "سفارش‌های آزمایشی", "Demo orders")}</h1>

@@ -4,3 +4,4 @@ out
 .git
 test-results
 playwright-report
+.env*

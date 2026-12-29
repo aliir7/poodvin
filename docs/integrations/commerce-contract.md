@@ -1,49 +1,97 @@
-# Commerce integration boundary — v0.2.0
+# Commerce integration boundary — v0.3.0
 
-## Current implementation
+## Capability matrix
 
-The Gaming storefront runs using the local Demo Adapter only. The public catalog is the source of static product/category routes. Catalog queries use normalized Persian and English search, common filters, sorting and a bounded page size. The demo provider uses the same in-memory query implementation.
+| Capability | Demo | WooCommerce v3 | Custom REST v1 |
+| --- | --- | --- | --- |
+| Product/category catalog, variants, search, filters, sorting, pagination | Sample data | Build-time read-only API | Build-time read-only API |
+| Native purchase page | — | Same-origin HTTPS product permalink, if present | Optional HTTPS purchaseUrl supplied by provider |
+| Cart, quote, coupon, checkout | Simulated | Not yet integrated | Not yet integrated |
+| Account/OTP, orders, wishlist, digital codes | Simulated, browser-only | Disabled | Disabled |
+| Reviews | Disabled | Disabled | Disabled |
 
-- `src/commerce/contracts.ts` defines catalog entities, pagination, cart quotes, checkout inputs/outcomes, customer details, reviews, normalized operation errors and a session interface.
-- `src/commerce/adapters/demo.ts` supplies the catalog and its supported capabilities.
-- `src/commerce/adapters/demo-session.ts` owns the simulated session, variant quantities, wishlist, OTP challenge and checkout. `demo-pricing.ts` contains the sample shipping and coupon rules.
-- `src/commerce/store-provider.tsx` connects the demo engine to React and persists validated snapshots in the user's browser. Pages do not calculate payment results or create codes. It is the demo-specific provider. A remote provider must support async loading, failure, retries and synchronization before switching away from Demo.
-- Product reviews have a typed contract and capability flag. The demo does not offer reviews.
+The storefront uses normalized public data from the selected adapter, not provider HTTP calls in React. Remote mutations and authentication are deliberately disabled. Remote mode never uses Demo localStorage or simulates a paid order. Backend claims cannot enable functionality the storefront has not implemented. Changing providers requires rebuilding.
 
-All sample monetary values are integer toman (IRT). The demo does not reserve or decrement global stock, store personal checkout details or authenticate real users.
+## Setup
 
-## Provider integration specification
+Copy .env.example to .env.local (never commit). Select exactly one POODVIN_PROVIDER: demo (default), woocommerce, or rest. Non-demo builds fail explicitly if configuration, authorization, catalog schema or pagination is invalid; there is no silent fallback to sample products.
 
-These are proposed requirements for the real adapters, not existing remote routes or promises of provider support.
+### WooCommerce
 
-| Domain | Input | Normalized output |
-| --- | --- | --- |
-| Catalog | search, category, product kind, sort, page, page size | `Page<Product>`, categories, product details |
-| Cart | product and variant identifier, requested quantity | updated server-authoritative cart snapshot, availability error if rejected |
-| Quote | coupon and relevant checkout context | subtotal, shipping, discount, currency, final total, coupon status |
-| Checkout | validated customer information and required address | backend-issued payment redirect and opaque reference, normalized failure |
-| Account | provider-supported session and identity operations | session-scoped customer and order access |
-| Orders | authenticated customer or backend-issued guest access | order status, line snapshots and verified digital entitlements when supported |
-| Wishlist / reviews | provider-supported operations | optional capability-gated data |
+- POODVIN_WOO_URL: store root (may include WordPress subdirectory), HTTPS, no query/hash.
+- POODVIN_WOO_KEY / POODVIN_WOO_SECRET: a read-only WooCommerce REST API key for a user authorized to read products, categories and the currency setting. Basic Authorization is used server-side only; URLs never contain keys.
+- POODVIN_WOO_CURRENCY: IRR (rial) or IRT (toman); the configured value must match GET settings/general/woocommerce_currency. Other currencies, including plugin-specific alternative codes, are not supported without mapping.
+- Endpoints relative to /wp-json/wc/v3/: products?status=publish, products/categories, products/{id}/variations, settings/general/woocommerce_currency. Page size 100, X-WP-TotalPages required. See [WooCommerce REST API v3](https://woocommerce.github.io/woocommerce-rest-api-docs/).
+- Supports published simple and variable products visible in the catalog (visible/catalog), published priced variants, images, localized domain fields, multiple category slugs and verified same-origin HTTPS purchase permalinks. External/grouped/hidden/search-only/unpriced products and mixed physical/digital variants are omitted in this version. Woo supplies its own source language; v0.3 copies it to fa/en rather than invent translations. Platform is not inferred.
+- Integer IRT prices; IRR must divide exactly by 10. Decimal zeros accepted, fractional toman or unsupported currencies fail rather than round. Managed stock uses provided quantities; untracked stock is an availability indicator (1), not actual inventory. Backorders are not represented as available. WordPress HTML descriptions are reduced to plain text, not rendered as HTML. Missing/unsafe images use a neutral placeholder.
+- Payment, shipping, coupons, real customer identity and digital entitlements are managed by the source shop. The external link is a product page, not an add-to-cart or payment-completion guarantee.
 
-The final adapter must map provider identifiers, money units and variations explicitly, validate remote responses at runtime and normalize transport/application errors. A provider with missing optional features must return an unsupported capability. Real order retrieval may require a separate paginated operation rather than the demo's compact browser snapshot.
+### Custom REST API — Poodvin contract v1
 
-Never reuse the demo engine to handle real payment or OTP. A real checkout reference is not proof of payment. The backend must recalculate prices, enforce inventory, validate the customer/session, initiate payment, verify the result, prevent duplicate charges/orders and issue digital delivery only when authorized. Client storage and a successful browser redirect have no payment authority.
+The client implements a concrete public-catalog contract, not arbitrary REST discovery. It does not include a backend server, admin panel or database. A customer's backend must implement these endpoints or translate its existing API to this contract. The base path is configurable via POODVIN_REST_URL, e.g. https://api.example.com/poodvin/v1. POODVIN_REST_TOKEN is optional server-only Bearer authorization.
 
-### Deployment profiles
+GET capabilities returns:
+
+```json
+{"cart":false,"checkout":false,"otpDemo":false,"wishlist":false,"reviews":false,"coupon":false,"digitalDelivery":false}
+```
+
+All keys must exist and be boolean. For this release the storefront exposes only its read-only capability profile regardless of the advertised values.
+
+GET products?page=1&pageSize=100 returns:
+
+```json
+{
+  "items": [{
+    "id": "p1",
+    "slug": "headset",
+    "name": {"fa":"هدست","en":"Headset"},
+    "description": {"fa":"توضیحات","en":"Description"},
+    "category": "audio",
+    "categorySlugs": ["audio"],
+    "kind": "physical",
+    "image": "https://cdn.example.com/headset.webp",
+    "price": 2500000,
+    "stock": 10,
+    "platform": "PC",
+    "variants": [{"id":"black","label":{"fa":"مشکی","en":"Black"},"price":2500000,"stock":10}],
+    "purchaseUrl": "https://shop.example.com/products/headset"
+  }],
+  "total": 1,
+  "page": 1,
+  "pageSize": 100,
+  "pageCount": 1
+}
+```
+
+GET categories?page=1&pageSize=100 returns the same envelope with items of the shape:
+
+```json
+{"slug":"audio","name":{"fa":"صوتی","en":"Audio"},"image":"https://cdn.example.com/audio.webp"}
+```
+
+- Stable pagination, pageSize exactly 100, total/pageCount consistent on every page, empty catalog pageCount 0. Products and categories must have unique identifiers/route slugs and valid references. Slugs allow letters (including Persian), digits, marks, hyphens and underscores; no path traversal or encoded path separators. category can be empty, categorySlugs optional. At least one uniquely identified variant. Amounts and stock are nonnegative safe integers; prices in toman, no currency conversion. Names/descriptions are plain text. Optional purchaseUrl is HTTPS (no embedded credentials). All catalog fields are public; do not include sensitive data in them.
+- Remote response validation uses Zod, strips unknown fields, and rejects broken references. Each endpoint allows at most 100 pages (10,000 rows). Catalog reads time out after 15 seconds per request, reject redirects, normalize errors without raw response bodies or credentials. HTTP is only accepted for loopback fixtures.
+- Both profiles consume the complete public snapshot; filters and searches run on that local snapshot. This is optimized for small/medium catalogs, not unlimited inventory; large catalog support requires a different pagination and revalidation strategy.
+
+## Deployment and next integration boundary
 
 | Operation | Node / Docker | Static Export |
 | --- | --- | --- |
-| Demo catalog and simulation | supported | supported |
-| Catalog connected to an external provider | planned server adapter | planned build-time public catalog or browser-safe public API |
-| Real checkout and session operations | planned secure server integration | remote backend or browser-safe commerce gateway required |
-| Secrets | server-side configuration only | never bundled in exported files |
-| New product/category routes | depends on eventual route/cache strategy | rebuild required for generated paths |
+| Demo | Supported | Supported |
+| Remote catalog | Prerendered snapshot | Prerendered snapshot |
+| Catalog/new routes update | Rebuild | Rebuild |
+| Secrets | Server/build environment | Build environment only, never serve .next or source |
+| Live cart, checkout and session operations | Future secure server integration | Future external secure backend or browser-safe commerce gateway |
 
-### Information required before validating real adapters
+Use the same profile at build and Node start. Docker supports BuildKit secret mounting for the build (see README); the static host serves only out/. No NEXT_PUBLIC private credentials.
 
-- WooCommerce integration: a test shop, provider-supported public catalog and secure checkout/session approach, supported products and variations, currency/unit, shipping, coupon and payment behavior, and permission to exercise test orders.
-- Custom REST: the actual API specification or a sample service, authentication/session strategy, response schemas, pagination/known errors, inventory and checkout lifecycle, and optional capability list.
-- Both: a test environment and documented boundary for verified digital delivery. The actual SMS and payment services are outside the approved demo scope.
+The existing CommerceSessionAdapter defines cart mutations, quote, checkout outcome, customer session and order state. Before enabling real commerce, add a separate asynchronous session implementation and validated secure API contract, loading/error handling, authoritative prices, inventory enforcement, shipping/coupon rules, backend-issued payment redirects, server-verified payment results, idempotency, and authorized code delivery. Never treat browser storage or a returned redirect as proof of payment. Real OTP is out of the v0.3 scope.
 
-No production credentials should be committed or stored in browser code. Use separate test credentials in the secure backend when an integration is approved.
+Fixture tests exercise actual v3/REST-shaped HTTP mappings and contract errors; no external merchant account, gateway or payment has been tested. Live compatibility requires a test WooCommerce shop / specified custom API and credentials. Do not send production secrets in chat or commit them.
+
+## Local integration verification
+
+Run the fixture server separately with `node tests/fixtures/catalog-server.mjs` (port 3193). In a second terminal configure either REST with URL `http://127.0.0.1:3193/rest` and token `poodvin_fixture_token_not_a_real_secret`, or Woo with URL `http://127.0.0.1:3193`, key `ck_poodvin_fixture_not_a_real_secret`, secret `cs_poodvin_fixture_not_a_real_secret`, and currency IRR. These are deliberately fake fixture values.
+
+Run `npm run build && npm start` or `npm run build:static` and serve out/. Execute `TEST_BASE_URL=http://127.0.0.1:3000 node tests/fixtures/verify-connected.mjs` against the appropriate served URL after installing Playwright Chromium. The smoke check verifies a fixture product and category, capability-gated links, and the disabled remote checkout. Both build commands clear the Next fetch data cache before and after the build to avoid stale catalogs and persisted upstream response caches. Do not serve or commit build caches.

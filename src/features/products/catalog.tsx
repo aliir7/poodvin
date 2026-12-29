@@ -86,9 +86,11 @@ function CatalogContent({ category }: { category?: Category }) {
           <option value="all">
             {t(lang, "همه پلتفرم‌ها", "All platforms")}
           </option>
-          {[...new Set(products.map((p) => p.platform))].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
+          {[...new Set(products.map((p) => p.platform).filter(Boolean))].map(
+            (x) => (
+              <option key={x}>{x}</option>
+            ),
+          )}
         </select>
         <select
           aria-label={t(lang, "مرتب‌سازی", "Sort")}

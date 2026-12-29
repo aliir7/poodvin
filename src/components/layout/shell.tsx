@@ -43,7 +43,7 @@ function Brand() {
   );
 }
 export function Shell({ children }: { children: ReactNode }) {
-  const { lang, cart, favorite } = useStore();
+  const { lang, cart, favorite, capabilities, provider } = useStore();
   const [menu, setMenu] = useState(false);
   const path = usePathname().replace(/\/$/, "") || "/";
   useEffect(() => {
@@ -94,28 +94,34 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               <Search size={20} />
             </Link>
-            <Link
-              aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
-              href={base + "/wishlist"}
-            >
-              <Heart size={20} />
-              {favorite.length > 0 && <b>{favorite.length}</b>}
-            </Link>
-            <Link
-              aria-label={t(lang, "حساب کاربری", "Account")}
-              href={base + "/account"}
-            >
-              <UserRound size={20} />
-            </Link>
-            <Link
-              aria-label={t(lang, "سبد خرید", "Cart")}
-              href={base + "/cart"}
-            >
-              <ShoppingBag size={20} />
-              {cart.length > 0 && (
-                <b>{cart.reduce((n, l) => n + l.quantity, 0)}</b>
-              )}
-            </Link>
+            {capabilities.wishlist && (
+              <Link
+                aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
+                href={base + "/wishlist"}
+              >
+                <Heart size={20} />
+                {favorite.length > 0 && <b>{favorite.length}</b>}
+              </Link>
+            )}
+            {capabilities.otpDemo && (
+              <Link
+                aria-label={t(lang, "حساب کاربری", "Account")}
+                href={base + "/account"}
+              >
+                <UserRound size={20} />
+              </Link>
+            )}
+            {capabilities.cart && (
+              <Link
+                aria-label={t(lang, "سبد خرید", "Cart")}
+                href={base + "/cart"}
+              >
+                <ShoppingBag size={20} />
+                {cart.length > 0 && (
+                  <b>{cart.reduce((n, l) => n + l.quantity, 0)}</b>
+                )}
+              </Link>
+            )}
             <button
               className="menu-button"
               aria-label={t(lang, "منو", "Menu")}
@@ -135,11 +141,17 @@ export function Shell({ children }: { children: ReactNode }) {
               ["/about", "درباره ما", "About"],
               ["/wishlist", "علاقه‌مندی", "Wishlist"],
               ["/account", "حساب", "Account"],
-            ].map(([p, fa, en]) => (
-              <Link key={p} href={base + p}>
-                {t(lang, fa, en)}
-              </Link>
-            ))}
+            ]
+              .filter(
+                ([p]) =>
+                  (p !== "/wishlist" || capabilities.wishlist) &&
+                  (p !== "/account" || capabilities.otpDemo),
+              )
+              .map(([p, fa, en]) => (
+                <Link key={p} href={base + p}>
+                  {t(lang, fa, en)}
+                </Link>
+              ))}
           </nav>
         )}
       </header>
@@ -149,7 +161,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="benefits">
             {[
               [Truck, "ارسال تجهیزات", "Gear delivery"],
-              [ShieldCheck, "پرداخت آزمایشی", "Demo purchase"],
+              ...(provider === "demo"
+                ? [[ShieldCheck, "پرداخت آزمایشی", "Demo purchase"]]
+                : []),
               [Headphones, "راهنمای خرید", "Shopping guide"],
             ].map(([Icon, fa, en]) => {
               const I = Icon as typeof Truck;
@@ -165,13 +179,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <div>
               <Brand />
               <p>{t(lang, "تجربه‌ای فراتر از بازی", "Beyond the game")}</p>
-              <small>
-                {t(
-                  lang,
-                  "فروشگاه نمایشی؛ هیچ پرداخت واقعی انجام نمی‌شود.",
-                  "Demo storefront. No real payments.",
-                )}
-              </small>
+              {provider === "demo" && (
+                <small>
+                  {t(
+                    lang,
+                    "فروشگاه نمایشی؛ هیچ پرداخت واقعی انجام نمی‌شود.",
+                    "Demo storefront. No real payments.",
+                  )}
+                </small>
+              )}
             </div>
             <div className="footer-links">
               <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
@@ -188,6 +204,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </footer>
       <nav
+        style={
+          !capabilities.cart && !capabilities.otpDemo
+            ? { gridTemplateColumns: "repeat(2, 1fr)" }
+            : undefined
+        }
         className="bottom-nav"
         aria-label={t(lang, "منوی موبایل", "Mobile navigation")}
       >
@@ -196,23 +217,29 @@ export function Shell({ children }: { children: ReactNode }) {
           [Search, "/search", "جستجو", "Search"],
           [ShoppingBag, "/cart", "سبد", "Cart"],
           [UserRound, "/account", "حساب", "Account"],
-        ].map(([Icon, p, fa, en]) => {
-          const I = Icon as typeof Gamepad2;
-          return (
-            <Link
-              key={String(p)}
-              href={base + String(p)}
-              aria-current={
-                path === base + String(p) || (path === "/" && !p)
-                  ? "page"
-                  : undefined
-              }
-            >
-              <I size={21} />
-              {t(lang, String(fa), String(en))}
-            </Link>
-          );
-        })}
+        ]
+          .filter(
+            ([, p]) =>
+              (p !== "/cart" || capabilities.cart) &&
+              (p !== "/account" || capabilities.otpDemo),
+          )
+          .map(([Icon, p, fa, en]) => {
+            const I = Icon as typeof Gamepad2;
+            return (
+              <Link
+                key={String(p)}
+                href={base + String(p)}
+                aria-current={
+                  path === base + String(p) || (path === "/" && !p)
+                    ? "page"
+                    : undefined
+                }
+              >
+                <I size={21} />
+                {t(lang, String(fa), String(en))}
+              </Link>
+            );
+          })}
       </nav>
     </>
   );
