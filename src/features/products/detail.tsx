@@ -1,0 +1,98 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, ShoppingBag, Heart } from "lucide-react";
+import type { Product } from "@/commerce/contracts";
+import { useStore } from "@/commerce/store-provider";
+import { ProductCard } from "./card";
+import { money, t } from "@/lib/i18n";
+
+export function Detail({ product: p }: { product: Product }) {
+  const { lang, add, toggle, favorite, products, ready, capabilities } =
+    useStore();
+  const [id, setId] = useState(p.variants[0].id);
+  const variant = p.variants.find((v) => v.id === id)!;
+  return (
+    <div className="container page">
+      <Link href={"/" + lang + "/shop"} className="back">
+        {t(lang, "بازگشت به فروشگاه", "Back to shop")}
+        <ChevronLeft size={16} />
+      </Link>
+      <div className="detail">
+        <div
+          className="detail-image"
+          data-kind={p.kind}
+          data-edition={p.edition}
+        >
+          <img src={p.image} alt={p.name[lang]} width={640} height={560} />
+        </div>
+        <div className="detail-copy">
+          <span className="kind-tag static">
+            {t(
+              lang,
+              p.kind === "digital" ? "تحویل دیجیتال" : "ارسال فیزیکی",
+              p.kind === "digital" ? "Digital delivery" : "Physical shipping",
+            )}
+          </span>
+          <h1>{p.name[lang]}</h1>
+          <p className="muted">{p.platform}</p>
+          <p>{p.description[lang]}</p>
+          <label>{t(lang, "انتخاب نسخه", "Choose edition")}</label>
+          <div className="variants">
+            {p.variants.map((v) => (
+              <button
+                key={v.id}
+                aria-pressed={id === v.id}
+                className={id === v.id ? "selected" : ""}
+                onClick={() => setId(v.id)}
+              >
+                {v.label[lang]}
+              </button>
+            ))}
+          </div>
+          <p className="stock">
+            {variant.stock
+              ? t(lang, "موجود در انبار", "In stock")
+              : t(lang, "ناموجود", "Out of stock")}
+          </p>
+          <strong className="detail-price">{money(lang, variant.price)}</strong>
+          <div className="hero-actions">
+            {capabilities.cart && (
+              <button
+                className="button"
+                disabled={!ready || !variant.stock}
+                onClick={() => add(p.id, id)}
+              >
+                <ShoppingBag size={20} />
+                {t(lang, "افزودن به سبد", "Add to cart")}
+              </button>
+            )}
+            {capabilities.wishlist && (
+              <button
+                className="secondary-button"
+                aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
+                disabled={!ready}
+                aria-pressed={favorite.includes(p.id)}
+                onClick={() => toggle(p.id)}
+              >
+                <Heart
+                  size={20}
+                  fill={favorite.includes(p.id) ? "currentColor" : "none"}
+                />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      <h2>{t(lang, "محصولات مرتبط", "Related products")}</h2>
+      <div className="product-grid">
+        {products
+          .filter((x) => x.id !== p.id && x.kind === p.kind)
+          .slice(0, 4)
+          .map((x) => (
+            <ProductCard key={x.id} product={x} />
+          ))}
+      </div>
+    </div>
+  );
+}

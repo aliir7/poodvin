@@ -1,4 +1,4 @@
-import { CheckoutPage } from "@/components/pages";
+import { CheckoutPage } from "@/features/checkout/page";
 export default function Page() {
   return <CheckoutPage />;
 }

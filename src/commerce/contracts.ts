@@ -35,7 +35,7 @@ export interface Order {
   id: string;
   lines: CartLine[];
   total: number;
-  status: "paid-demo";
+  status: "paid-demo" | "pending" | "paid" | "failed" | "cancelled";
   codes: { name: string; code: string }[];
   createdAt: string;
 }
@@ -50,7 +50,110 @@ export interface Capabilities {
 }
 export interface CommerceAdapter {
   capabilities: Capabilities;
+  // Full published catalog for build-time route generation.
   products(): Promise<Product[]>;
+  listProducts(query?: ProductQuery): Promise<Page<Product>>;
+  listReviews?(productId: string, page?: number): Promise<Page<Review>>;
   categories(): Promise<Category[]>;
   product(slug: string): Promise<Product | undefined>;
+}
+
+export type ProductSort = "featured" | "low" | "high";
+export interface ProductQuery {
+  q?: string;
+  category?: string;
+  kind?: ProductKind;
+  platform?: string;
+  sort?: ProductSort;
+  page?: number;
+  pageSize?: number;
+}
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+}
+export interface Customer {
+  name: string;
+  phone: string;
+}
+export interface CheckoutRequest {
+  customer: Customer;
+  shippingAddress?: string;
+  coupon?: string;
+  locale: Locale;
+}
+export interface CartQuote {
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  shippingRequired: boolean;
+  total: number;
+  currency: "IRT";
+  couponStatus: "none" | "applied" | "invalid";
+}
+export interface Review {
+  id: string;
+  productId: string;
+  author: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+export interface CommerceSnapshot {
+  cart: CartLine[];
+  favorite: string[];
+  orders: Order[];
+  phone: string;
+}
+export type CommerceErrorCode =
+  | "not-ready"
+  | "invalid-product"
+  | "invalid-quantity"
+  | "stock-limit"
+  | "invalid-cart"
+  | "empty-cart"
+  | "invalid-coupon"
+  | "invalid-customer"
+  | "shipping-required"
+  | "payment-failed"
+  | "invalid-otp"
+  | "unsupported"
+  | "unavailable";
+export type CommerceResult<T> =
+  { ok: true; value: T } | { ok: false; code: CommerceErrorCode };
+
+export type CheckoutOutcome =
+  | { kind: "demo-complete"; order: Order }
+  | { kind: "redirect"; url: string; reference: string };
+
+// The real adapter owns secure session state and returns authoritative snapshots.
+// Demo operations are synchronous; remote implementations may return promises.
+type Awaitable<T> = T | Promise<T>;
+export interface CommerceSessionAdapter {
+  snapshot(): Awaitable<CommerceSnapshot>;
+  addItem(
+    productId: string,
+    variantId: string,
+  ): Awaitable<CommerceResult<CommerceSnapshot>>;
+  setQuantity(
+    productId: string,
+    variantId: string,
+    quantity: number,
+  ): Awaitable<CommerceResult<CommerceSnapshot>>;
+  toggleWishlist(
+    productId: string,
+  ): Awaitable<CommerceResult<CommerceSnapshot>>;
+  quote(coupon?: string): Awaitable<CommerceResult<CartQuote>>;
+  checkout(
+    request: CheckoutRequest,
+  ): Awaitable<CommerceResult<CheckoutOutcome>>;
+  requestOtp?(phone: string): Awaitable<CommerceResult<{ phone: string }>>;
+  verifyOtp?(
+    phone: string,
+    code: string,
+  ): Awaitable<CommerceResult<CommerceSnapshot>>;
+  logout?(): Awaitable<CommerceResult<CommerceSnapshot>>;
 }

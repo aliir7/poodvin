@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { products } from "../src/commerce/adapters/demo";
-import { totals } from "../src/commerce/cart";
+import { totals } from "../src/commerce/adapters/demo-pricing";
 import { restoreDemo, empty } from "../src/commerce/demo-storage";
 import { normalizeMobile, validMobile, searchKey } from "../src/lib/input";
 

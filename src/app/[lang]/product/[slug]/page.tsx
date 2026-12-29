@@ -1,6 +1,6 @@
 import { commerce } from "@/commerce";
 import { notFound } from "next/navigation";
-import { Detail } from "@/components/pages";
+import { Detail } from "@/features/products/detail";
 import type { Locale } from "@/commerce/contracts";
 export async function generateStaticParams() {
   return (await commerce.products()).map((p) => ({ slug: p.slug }));

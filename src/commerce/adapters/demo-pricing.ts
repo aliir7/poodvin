@@ -1,4 +1,4 @@
-import type { CartLine, Product } from "./contracts";
+import type { CartLine, Product } from "../contracts";
 export const isCouponValid = (coupon: string) =>
   coupon.trim().toUpperCase() === "POOD10";
 export function totals(lines: CartLine[], products: Product[], coupon: string) {

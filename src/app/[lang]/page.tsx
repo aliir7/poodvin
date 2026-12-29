@@ -3,7 +3,8 @@ import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { commerce } from "@/commerce";
 import type { Locale } from "@/commerce/contracts";
 import { t } from "@/lib/i18n";
-import { ProductCard, SectionTitle } from "@/components/store";
+import { ProductCard } from "@/features/products/card";
+import { SectionTitle } from "@/components/ui/section-title";
 export default async function Home({
   params,
 }: {

@@ -1403,3 +1403,11 @@ code {
   color: #ffe598;
   background: linear-gradient(transparent, #110928);
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-block-start: 32px;
+}

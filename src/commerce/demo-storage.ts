@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CartLine, Product, Order } from "./contracts";
+import type { CartLine, Product, CommerceSnapshot } from "./contracts";
 import { validMobile } from "../lib/input";
 
 const line = z.object({
@@ -15,12 +15,7 @@ const order = z.object({
   status: z.literal("paid-demo"),
   codes: z.array(z.object({ name: z.string(), code: z.string() })),
 });
-export type Saved = {
-  cart: CartLine[];
-  favorite: string[];
-  orders: Order[];
-  phone: string;
-};
+export type Saved = CommerceSnapshot;
 export const empty: Saved = { cart: [], favorite: [], orders: [], phone: "" };
 export const storageKey = "poodvin-demo-v1";
 export function restoreDemo(raw: string, products: Product[]): Saved {

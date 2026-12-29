@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { totals } from "../src/commerce/cart";
+import { totals } from "../src/commerce/adapters/demo-pricing";
 import { products } from "../src/commerce/adapters/demo";
 describe("demo totals", () => {
   it("does not ship digital-only orders", () => {

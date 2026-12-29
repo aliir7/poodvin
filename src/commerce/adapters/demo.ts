@@ -1,4 +1,5 @@
 import type { Category, CommerceAdapter, Product } from "../contracts";
+import { queryProducts } from "../catalog";
 const text = (fa: string, en: string) => ({ fa, en });
 export const categories: Category[] = [
   {
@@ -202,6 +203,7 @@ export const demoAdapter: CommerceAdapter = {
     digitalDelivery: true,
   },
   products: async () => products,
+  listProducts: async (query) => queryProducts(products, query),
   categories: async () => categories,
   product: async (slug) => products.find((p) => p.slug === slug),
 };

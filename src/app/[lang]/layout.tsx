@@ -3,7 +3,8 @@ import "../globals.css";
 import { notFound } from "next/navigation";
 import { locales } from "@/lib/i18n";
 import type { Locale } from "@/commerce/contracts";
-import { StoreProvider, Shell } from "@/components/store";
+import { StoreProvider } from "@/commerce/store-provider";
+import { Shell } from "@/components/layout/shell";
 import { commerce } from "@/commerce";
 export async function generateMetadata({
   params,
@@ -39,7 +40,11 @@ export default async function Layout({
   return (
     <html lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
       <body>
-        <StoreProvider products={products} lang={lang as Locale}>
+        <StoreProvider
+          capabilities={commerce.capabilities}
+          products={products}
+          lang={lang as Locale}
+        >
           <Shell>{children}</Shell>
         </StoreProvider>
       </body>

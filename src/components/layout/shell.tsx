@@ -1,0 +1,219 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  ShoppingBag,
+  Heart,
+  UserRound,
+  Search,
+  Menu,
+  X,
+  Gamepad2,
+  Headphones,
+  Truck,
+  ShieldCheck,
+} from "lucide-react";
+import { t } from "@/lib/i18n";
+import { useStore } from "@/commerce/store-provider";
+function Brand() {
+  const { lang } = useStore();
+  return (
+    <Link href={"/" + lang} className="brand" dir="ltr">
+      <svg
+        aria-hidden="true"
+        width="38"
+        height="38"
+        viewBox="-4 -4 56 56"
+        fill="none"
+        strokeWidth="6.8"
+      >
+        <path
+          stroke="#267aff"
+          d="M17 15a9 9 0 1 1 14 0L17 33a9 9 0 1 0 14 0Z"
+        />
+        <path
+          stroke="#a3e635"
+          d="M15 31a9 9 0 1 1 0-14l18 14a9 9 0 1 0 0-14Z"
+        />
+        <path stroke="#267aff" d="M19 30l10-12" />
+      </svg>
+      POODVIN
+    </Link>
+  );
+}
+export function Shell({ children }: { children: ReactNode }) {
+  const { lang, cart, favorite } = useStore();
+  const [menu, setMenu] = useState(false);
+  const path = usePathname().replace(/\/$/, "") || "/";
+  useEffect(() => {
+    if (!menu) return;
+    function close(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenu(false);
+    }
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menu]);
+  const base = "/" + lang;
+  const other = lang === "fa" ? "en" : "fa";
+  return (
+    <>
+      <header className="header">
+        <div className="container header-inner">
+          <Brand />
+          <nav
+            className="desktop-nav"
+            aria-label={t(lang, "ناوبری", "Navigation")}
+          >
+            <Link
+              href={base}
+              aria-current={path === "/" || path === base ? "page" : undefined}
+            >
+              {t(lang, "خانه", "Home")}
+            </Link>
+            <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
+            <Link href={base + "/shop?kind=digital"}>
+              {t(lang, "بازی دیجیتال", "Digital games")}
+            </Link>
+            <Link href={base + "/about"}>{t(lang, "درباره ما", "About")}</Link>
+          </nav>
+          <div className="header-actions">
+            <Link
+              href={
+                path === "/"
+                  ? "/" + other
+                  : path.replace("/" + lang, "/" + other)
+              }
+              className="language"
+            >
+              {other.toUpperCase()}
+            </Link>
+            <Link
+              aria-label={t(lang, "جستجو", "Search")}
+              href={base + "/search"}
+            >
+              <Search size={20} />
+            </Link>
+            <Link
+              aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
+              href={base + "/wishlist"}
+            >
+              <Heart size={20} />
+              {favorite.length > 0 && <b>{favorite.length}</b>}
+            </Link>
+            <Link
+              aria-label={t(lang, "حساب کاربری", "Account")}
+              href={base + "/account"}
+            >
+              <UserRound size={20} />
+            </Link>
+            <Link
+              aria-label={t(lang, "سبد خرید", "Cart")}
+              href={base + "/cart"}
+            >
+              <ShoppingBag size={20} />
+              {cart.length > 0 && (
+                <b>{cart.reduce((n, l) => n + l.quantity, 0)}</b>
+              )}
+            </Link>
+            <button
+              className="menu-button"
+              aria-label={t(lang, "منو", "Menu")}
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+        {menu && (
+          <nav className="mobile-menu" onClick={() => setMenu(false)}>
+            {[
+              ["", "خانه", "Home"],
+              ["/shop", "فروشگاه", "Shop"],
+              ["/shop?kind=digital", "بازی دیجیتال", "Digital games"],
+              ["/about", "درباره ما", "About"],
+              ["/wishlist", "علاقه‌مندی", "Wishlist"],
+              ["/account", "حساب", "Account"],
+            ].map(([p, fa, en]) => (
+              <Link key={p} href={base + p}>
+                {t(lang, fa, en)}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </header>
+      <main>{children}</main>
+      <footer className="footer">
+        <div className="container">
+          <div className="benefits">
+            {[
+              [Truck, "ارسال تجهیزات", "Gear delivery"],
+              [ShieldCheck, "پرداخت آزمایشی", "Demo purchase"],
+              [Headphones, "راهنمای خرید", "Shopping guide"],
+            ].map(([Icon, fa, en]) => {
+              const I = Icon as typeof Truck;
+              return (
+                <div key={String(fa)}>
+                  <I size={24} />
+                  <span>{t(lang, String(fa), String(en))}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="footer-content">
+            <div>
+              <Brand />
+              <p>{t(lang, "تجربه‌ای فراتر از بازی", "Beyond the game")}</p>
+              <small>
+                {t(
+                  lang,
+                  "فروشگاه نمایشی؛ هیچ پرداخت واقعی انجام نمی‌شود.",
+                  "Demo storefront. No real payments.",
+                )}
+              </small>
+            </div>
+            <div className="footer-links">
+              <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
+              <Link href={base + "/about"}>
+                {t(lang, "درباره ما", "About")}
+              </Link>
+              <Link href={base + "/contact"}>{t(lang, "تماس", "Contact")}</Link>
+              <Link href={base + "/help"}>
+                {t(lang, "راهنمای خرید", "Help")}
+              </Link>
+            </div>
+          </div>
+          <div className="footer-bottom">© POODVIN · 2026</div>
+        </div>
+      </footer>
+      <nav
+        className="bottom-nav"
+        aria-label={t(lang, "منوی موبایل", "Mobile navigation")}
+      >
+        {[
+          [Gamepad2, "", "خانه", "Home"],
+          [Search, "/search", "جستجو", "Search"],
+          [ShoppingBag, "/cart", "سبد", "Cart"],
+          [UserRound, "/account", "حساب", "Account"],
+        ].map(([Icon, p, fa, en]) => {
+          const I = Icon as typeof Gamepad2;
+          return (
+            <Link
+              key={String(p)}
+              href={base + String(p)}
+              aria-current={
+                path === base + String(p) || (path === "/" && !p)
+                  ? "page"
+                  : undefined
+              }
+            >
+              <I size={21} />
+              {t(lang, String(fa), String(en))}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}

@@ -1,6 +1,6 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.1.0.
+Headless commerce storefront — Gaming demo v0.2.0.
 
 ## Local development
 
@@ -44,4 +44,4 @@ For the static browser suite, serve `out/` with directory indexes and set `TEST_
 
 Demo Adapter only. WooCommerce and custom REST integrations are planned, not implemented. Reviews are disabled by capability; actual OTP service and payment integration are out of scope for the demo. Prototype imagery is AI-generated, including fictional names, and needs similarity/licensing review before commercial distribution. The header and footer use a provisional interwoven mark. Final concept B lettering and vector refinement are pending. Font licenses are included.
 
-See docs/architecture.md for decisions, scope and limitations.
+See [architecture](docs/architecture.md) and [commerce integration boundary](docs/integrations/commerce-contract.md) for decisions, current capabilities and integration requirements.

@@ -1,0 +1,150 @@
+"use client";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Search } from "lucide-react";
+import type { Category, ProductSort } from "@/commerce/contracts";
+import { useStore } from "@/commerce/store-provider";
+import { ProductCard } from "./card";
+import { Empty } from "@/components/ui/empty";
+import { t } from "@/lib/i18n";
+
+export function Catalog({ category }: { category?: Category }) {
+  return (
+    <Suspense fallback={<div className="container page">…</div>}>
+      <CatalogContent category={category} />
+    </Suspense>
+  );
+}
+function CatalogContent({ category }: { category?: Category }) {
+  const { products, lang, listProducts } = useStore();
+  const params = useSearchParams();
+  const queryText = params.get("q") ?? "";
+  const [q, setQ] = useState(queryText);
+  // Keep the text input synchronous while App Router catches up with history changes.
+  useEffect(() => {
+    if (queryText === (new URLSearchParams(location.search).get("q") ?? ""))
+      setQ(queryText);
+  }, [queryText]);
+  const kind =
+    ["physical", "digital"].find((k) => params.get("kind") === k) ?? "all";
+  const sort = params.get("sort") ?? "featured";
+  const platform = params.get("platform") ?? "all";
+  function update(key?: string, value?: string) {
+    const query = new URLSearchParams(key ? location.search : "");
+    if (!key || key === "q") setQ(value ?? "");
+    if (key) {
+      if (key !== "page") query.delete("page");
+      if (value && (key === "q" || !["all", "featured"].includes(value)))
+        query.set(key, value);
+      else query.delete(key);
+    }
+    const next = query.toString();
+    window.history.replaceState(
+      null,
+      "",
+      location.pathname + (next ? "?" + next : ""),
+    );
+  }
+  const result = listProducts({
+    category: category?.slug,
+    q,
+    kind: kind === "physical" || kind === "digital" ? kind : undefined,
+    platform: platform === "all" ? undefined : platform,
+    sort: (sort === "low" || sort === "high"
+      ? sort
+      : "featured") satisfies ProductSort,
+    page: Number(params.get("page") ?? 1),
+  });
+  const filtered = result.items;
+  return (
+    <div className="container page">
+      <h1>{category?.name[lang] ?? t(lang, "فروشگاه", "Shop")}</h1>
+      <div className="filters">
+        <label className="search-field">
+          <Search size={20} />
+          <input
+            aria-label={t(lang, "جستجو", "Search")}
+            placeholder={t(lang, "جستجوی محصولات...", "Search products...")}
+            value={q}
+            onChange={(e) => update("q", e.target.value)}
+          />
+        </label>
+        <select
+          aria-label={t(lang, "نوع محصول", "Product type")}
+          value={kind}
+          onChange={(e) => update("kind", e.target.value)}
+        >
+          <option value="all">{t(lang, "همه محصولات", "All products")}</option>
+          <option value="physical">{t(lang, "فیزیکی", "Physical")}</option>
+          <option value="digital">{t(lang, "دیجیتال", "Digital")}</option>
+        </select>
+        <select
+          aria-label={t(lang, "پلتفرم", "Platform")}
+          value={platform}
+          onChange={(e) => update("platform", e.target.value)}
+        >
+          <option value="all">
+            {t(lang, "همه پلتفرم‌ها", "All platforms")}
+          </option>
+          {[...new Set(products.map((p) => p.platform))].map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+        <select
+          aria-label={t(lang, "مرتب‌سازی", "Sort")}
+          value={sort}
+          onChange={(e) => update("sort", e.target.value)}
+        >
+          <option value="featured">{t(lang, "پیشنهادی", "Featured")}</option>
+          <option value="low">{t(lang, "ارزان‌ترین", "Lowest price")}</option>
+          <option value="high">{t(lang, "گران‌ترین", "Highest price")}</option>
+        </select>
+      </div>
+      <div className="filter-status">
+        <p className="muted" aria-live="polite">
+          {result.total.toLocaleString(lang)}{" "}
+          {t(lang, "محصول", result.total === 1 ? "product" : "products")}
+        </p>
+        {params.size > 0 && (
+          <button onClick={() => update()}>
+            {t(lang, "پاک کردن فیلترها", "Clear filters")}
+          </button>
+        )}
+      </div>
+      {filtered.length ? (
+        <div className="product-grid">
+          {filtered.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      ) : (
+        <Empty fa="محصولی پیدا نشد" en="No products found" />
+      )}
+      {result.pageCount > 1 && (
+        <nav
+          className="pagination"
+          aria-label={t(lang, "صفحه‌بندی", "Pagination")}
+        >
+          <button
+            className="secondary-button"
+            disabled={result.page === 1}
+            onClick={() => update("page", String(result.page - 1))}
+          >
+            {t(lang, "قبلی", "Previous")}
+          </button>
+          <span aria-live="polite">
+            {result.page.toLocaleString(lang)} /{" "}
+            {result.pageCount.toLocaleString(lang)}
+          </span>
+          <button
+            className="secondary-button"
+            disabled={result.page === result.pageCount}
+            onClick={() => update("page", String(result.page + 1))}
+          >
+            {t(lang, "بعدی", "Next")}
+          </button>
+        </nav>
+      )}
+    </div>
+  );
+}

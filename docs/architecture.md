@@ -1,12 +1,14 @@
-# Poodvin v0.1.0 — Gaming demo
+# Poodvin v0.2.0 — Gaming commerce foundation
 
 - Product: multi-purpose Persian-first headless storefront. Gaming first, Electronics and Fashion planned.
 - Design: approved Blue + Lime palette, expressive gradients and geometry; Dastkhat and Space Grotesk. Design tokens in src/themes/gaming/tokens.css. Theme components still share the demo implementation and will be separated as other themes are developed.
-- ADR 001: CommerceAdapter exposes catalog and capabilities; Demo Adapter implemented; general cart/checkout/account contracts and other adapter implementations will be expanded before real integration. Browser-only demo state lives in StoreProvider; no real authentication, payment or orders.
+- ADR 001: CommerceAdapter exposes catalog queries, pagination and capabilities. CommerceSessionAdapter defines session operations and normalized results. The demo implementation owns checkout/OTP simulation and the demo provider persists its browser snapshots. Real adapters and asynchronous session providers are pending.
 - ADR 002: Node/Docker and Static Export; known paths are prerendered in both profiles. No private credentials. Hybrid live pricing and availability deferred to real API stage.
 - ADR 003: external administration only.
 - ADR 004: planned per-project commercial license; marketplace rules and final terms pending.
 - ADR 005: real payments must be initiated and verified by backend. This demo simulates success/failure and generates fake digital codes.
 - ADR 006: independent theme tokens; reusable component styling to be expanded.
-- ADR 007: feature-based architecture is the target; early demo consolidates several UI features in components to keep scope small.
-- Pending: fully typed production adapters, reviews, deeper filter/pagination, live inventory, SEO sitemap/structured data, real auth/provider compatibility, commercial asset review, logo vector refinement, other themes.
+- ADR 007: feature modules now separate products/catalog, cart, checkout, account, orders and wishlist. Layout and shared UI are separate. Route files compose features; components consume the provider instead of the demo pricing/session engine.
+- Pending: real WooCommerce and Custom REST adapters, remote response validation, async session/quote provider, real inventory/provider compatibility, reviews where supported, SEO sitemap/structured data, commercial asset review, logo vector refinement and other themes.
+
+See [Commerce integration boundary](integrations/commerce-contract.md) for the current interface and requirements for the next integration phase.
