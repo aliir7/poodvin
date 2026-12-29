@@ -139,7 +139,15 @@ export function CheckoutPage() {
       </div>
     );
   return (
-    <div className="container page">
+    <div className="container page checkout-page">
+      <nav
+        className="checkout-steps"
+        aria-label={t(lang, "مراحل خرید", "Checkout steps")}
+      >
+        <Link href={"/" + lang + "/cart"}>{t(lang, "سبد خرید", "Cart")}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="step">{t(lang, "تسویه حساب", "Checkout")}</span>
+      </nav>
       <h1>{t(lang, "تسویه حساب", "Checkout")}</h1>
       {!ready ? (
         <p role="status">
@@ -147,7 +155,8 @@ export function CheckoutPage() {
         </p>
       ) : cart.length ? (
         <form className="split" onSubmit={handleSubmit(submit)}>
-          <div className="form-panel">
+          <div className="form-panel checkout-form">
+            <h2>{t(lang, "اطلاعات سفارش", "Order details")}</h2>
             {isDemo && (
               <p className="demo-note">
                 {t(

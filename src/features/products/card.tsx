@@ -28,6 +28,7 @@ export function ProductCard({ product: p }: { product: Product }) {
             p.kind === "digital" ? "Digital" : "Physical",
           )}
         </span>
+        {p.edition === "deluxe" && <span className="edition-tag">Deluxe</span>}
       </Link>
       {capabilities.wishlist && (
         <button

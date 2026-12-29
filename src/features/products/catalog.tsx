@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import type { Category, ProductSort } from "@/commerce/contracts";
 import { useStore } from "@/commerce/store-provider";
 import { ProductCard } from "./card";
@@ -57,9 +57,18 @@ function CatalogContent({ category }: { category?: Category }) {
   });
   const filtered = result.items;
   return (
-    <div className="container page">
-      <h1>{category?.name[lang] ?? t(lang, "فروشگاه", "Shop")}</h1>
-      <div className="filters">
+    <div className="container page catalog-page">
+      <header className="page-heading">
+        <h1>{category?.name[lang] ?? t(lang, "فروشگاه", "Shop")}</h1>
+      </header>
+      <div
+        className="filters"
+        aria-label={t(lang, "فیلترهای محصولات", "Product filters")}
+      >
+        <div className="filter-heading">
+          <SlidersHorizontal size={20} aria-hidden="true" />
+          {t(lang, "فیلتر و مرتب‌سازی", "Filter and sort")}
+        </div>
         <label className="search-field">
           <Search size={20} />
           <input
@@ -69,38 +78,51 @@ function CatalogContent({ category }: { category?: Category }) {
             onChange={(e) => update("q", e.target.value)}
           />
         </label>
-        <select
-          aria-label={t(lang, "نوع محصول", "Product type")}
-          value={kind}
-          onChange={(e) => update("kind", e.target.value)}
-        >
-          <option value="all">{t(lang, "همه محصولات", "All products")}</option>
-          <option value="physical">{t(lang, "فیزیکی", "Physical")}</option>
-          <option value="digital">{t(lang, "دیجیتال", "Digital")}</option>
-        </select>
-        <select
-          aria-label={t(lang, "پلتفرم", "Platform")}
-          value={platform}
-          onChange={(e) => update("platform", e.target.value)}
-        >
-          <option value="all">
-            {t(lang, "همه پلتفرم‌ها", "All platforms")}
-          </option>
-          {[...new Set(products.map((p) => p.platform).filter(Boolean))].map(
-            (x) => (
-              <option key={x}>{x}</option>
-            ),
-          )}
-        </select>
-        <select
-          aria-label={t(lang, "مرتب‌سازی", "Sort")}
-          value={sort}
-          onChange={(e) => update("sort", e.target.value)}
-        >
-          <option value="featured">{t(lang, "پیشنهادی", "Featured")}</option>
-          <option value="low">{t(lang, "ارزان‌ترین", "Lowest price")}</option>
-          <option value="high">{t(lang, "گران‌ترین", "Highest price")}</option>
-        </select>
+        <label className="filter-control">
+          <span>{t(lang, "نوع محصول", "Product type")}</span>
+          <select
+            aria-label={t(lang, "نوع محصول", "Product type")}
+            value={kind}
+            onChange={(e) => update("kind", e.target.value)}
+          >
+            <option value="all">
+              {t(lang, "همه محصولات", "All products")}
+            </option>
+            <option value="physical">{t(lang, "فیزیکی", "Physical")}</option>
+            <option value="digital">{t(lang, "دیجیتال", "Digital")}</option>
+          </select>
+        </label>
+        <label className="filter-control">
+          <span>{t(lang, "پلتفرم", "Platform")}</span>
+          <select
+            aria-label={t(lang, "پلتفرم", "Platform")}
+            value={platform}
+            onChange={(e) => update("platform", e.target.value)}
+          >
+            <option value="all">
+              {t(lang, "همه پلتفرم‌ها", "All platforms")}
+            </option>
+            {[...new Set(products.map((p) => p.platform).filter(Boolean))].map(
+              (x) => (
+                <option key={x}>{x}</option>
+              ),
+            )}
+          </select>
+        </label>
+        <label className="filter-control">
+          <span>{t(lang, "مرتب‌سازی", "Sort")}</span>
+          <select
+            aria-label={t(lang, "مرتب‌سازی", "Sort")}
+            value={sort}
+            onChange={(e) => update("sort", e.target.value)}
+          >
+            <option value="featured">{t(lang, "پیشنهادی", "Featured")}</option>
+            <option value="low">{t(lang, "ارزان‌ترین", "Lowest price")}</option>
+            <option value="high">
+              {t(lang, "گران‌ترین", "Highest price")}
+            </option>
+          </select>
+        </label>
       </div>
       <div className="filter-status">
         <p className="muted" aria-live="polite">
@@ -114,7 +136,7 @@ function CatalogContent({ category }: { category?: Category }) {
         )}
       </div>
       {filtered.length ? (
-        <div className="product-grid">
+        <div className="product-grid catalog-grid">
           {filtered.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

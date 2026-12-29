@@ -51,6 +51,7 @@ export default async function Home({
             </div>
           </div>
           <div className="hero-art">
+            <div className="hero-frame" aria-hidden="true" />
             <img
               src="/images/hero.webp"
               alt={t(
@@ -64,31 +65,7 @@ export default async function Home({
             />
           </div>
         </div>
-        <svg
-          className="hero-ribbon"
-          viewBox="0 0 1440 150"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="wave" x1="0" x2="1" y1="0" y2="0.2">
-              <stop stopColor="#0d3ca4" />
-              <stop offset=".31" stopColor="#1473ff" />
-              <stop offset=".61" stopColor="#1730ab" />
-              <stop offset=".86" stopColor="#0eb5fc" />
-              <stop offset="1" stopColor="#adf42a" />
-            </linearGradient>
-          </defs>
-          <path fill="url(#wave)" d="M0 16 C445 315 878 -59 1440 93 V150 H0Z" />
-          <path fill="#102457" d="M0 75 C464 244 950 -51 1440 117 V150 H0Z" />
-          <path fill="var(--bg)" d="M0 56 C490 296 950 -15 1440 112 V151 H0Z" />
-          <path
-            fill="none"
-            stroke="url(#wave)"
-            strokeWidth="1.5"
-            d="M0 112 C545 240 993 8 1440 132"
-          />
-        </svg>
+        <div className="hero-cut" aria-hidden="true" />
       </section>
       <section className="container category-section">
         <SectionTitle fa="دسته‌بندی‌ها" en="Categories" href="/shop" />
@@ -123,23 +100,25 @@ export default async function Home({
             ))}
         </div>
       </section>
-      <section className="container digital-section">
-        <SectionTitle
-          fa="بازی‌های دیجیتال"
-          en="Digital games"
-          href="/shop?kind=digital"
-        />
-        <div className="product-grid">
-          {products
-            .filter((p) => p.kind === "digital")
-            .slice(0, 8)
-            .map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+      <section className="digital-band">
+        <div className="container digital-section">
+          <SectionTitle
+            fa="بازی‌های دیجیتال"
+            en="Digital games"
+            href="/shop?kind=digital"
+          />
+          <div className="product-grid">
+            {products
+              .filter((p) => p.kind === "digital")
+              .slice(0, 8)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+          </div>
         </div>
       </section>
       {commerce.provider === "demo" && (
-        <section className="container">
+        <section className="container campaign-section">
           <div className="campaign">
             <div>
               <span className="eyebrow">

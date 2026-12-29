@@ -1,6 +1,6 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.4.0.
+Headless commerce storefront — Gaming demo v0.5.0.
 
 ## Local development
 
@@ -12,6 +12,10 @@ npm run dev
 ```
 
 Open http://localhost:3000/fa/ (Persian) or /en/ (English).
+
+## Gaming visual theme
+
+The dark Blue + Lime Gaming profile is separated into theme tokens and storefront styles under `src/themes/gaming/`. See [theme notes](docs/design/gaming-theme.md).
 
 ## Commerce provider
 

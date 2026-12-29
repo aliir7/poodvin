@@ -22,7 +22,7 @@ export function Detail({ product: p }: { product: Product }) {
   const [id, setId] = useState(p.variants[0].id);
   const variant = p.variants.find((v) => v.id === id)!;
   return (
-    <div className="container page">
+    <div className="container page detail-page">
       <Link href={"/" + lang + "/shop"} className="back">
         {t(lang, "بازگشت به فروشگاه", "Back to shop")}
         <ChevronLeft size={16} />
@@ -68,7 +68,7 @@ export function Detail({ product: p }: { product: Product }) {
               )}
             </p>
           )}
-          <p className="stock">
+          <p className="stock" data-available={variant.stock > 0}>
             {variant.stock
               ? t(lang, "موجود در انبار", "In stock")
               : t(lang, "ناموجود", "Out of stock")}
@@ -110,7 +110,9 @@ export function Detail({ product: p }: { product: Product }) {
           </div>
         </div>
       </div>
-      <h2>{t(lang, "محصولات مرتبط", "Related products")}</h2>
+      <h2 className="related-title">
+        {t(lang, "محصولات مرتبط", "Related products")}
+      </h2>
       <div className="product-grid">
         {products
           .filter((x) => x.id !== p.id && x.kind === p.kind)

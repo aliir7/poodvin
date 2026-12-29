@@ -31,7 +31,7 @@ export function CartPage() {
       </div>
     );
   return (
-    <div className="container page">
+    <div className="container page cart-page">
       <h1>{t(lang, "سبد خرید", "Shopping cart")}</h1>
       {cart.length ? (
         <div className="split">

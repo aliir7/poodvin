@@ -16,3 +16,17 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --content: 1280px;
 }
+:root {
+  --surface-low: #0c1527;
+  --surface-high: #14243d;
+  --line: #30476c;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --shadow-card: 0 16px 36px #02071144;
+  --gutter: 32px;
+  --brand-gradient: linear-gradient(125deg, #1747bd, #155eef 58%, #3993ff);
+  --surface-gradient: linear-gradient(146deg, #182b49, #101b30 52%, #0b1425);
+}

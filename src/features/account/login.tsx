@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { Smartphone, ShieldCheck } from "lucide-react";
 import { normalizeDigits, validMobile } from "@/lib/input";
 import { DEMO_OTP } from "@/config/demo";
 import { commerceErrorText } from "@/commerce/errors";
@@ -20,102 +21,124 @@ export function LoginPage() {
       </div>
     );
   return (
-    <div className="container page">
-      <div className="auth form-panel">
-        <h1>{t(lang, "ورود به حساب", "Sign in")}</h1>
-        <p className="demo-note">
-          {t(
-            lang,
-            "ورود آزمایشی؛ پیامکی ارسال نمی‌شود.",
-            "Demo sign-in; no SMS is sent.",
-          )}
-        </p>
-        {phone ? (
-          <Link className="button" href={"/" + lang + "/account"}>
-            {t(lang, "حساب کاربری", "My account")}
-          </Link>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setError("");
-              if (!sent) {
-                if (!validMobile(mobile)) {
-                  setError(
-                    t(
-                      lang,
-                      "شماره نمونه ۱۱ رقمی وارد کنید.",
-                      "Enter an 11-digit sample number.",
-                    ),
-                  );
-                  return;
-                }
-                const requested = requestOtp(mobile);
-                if (!requested.ok) {
-                  setError(commerceErrorText(lang, requested.code));
-                  return;
-                }
-                setMobile(requested.value.phone);
-                setSent(true);
-              } else {
-                const verified = login(mobile, code);
-                if (!verified.ok)
-                  setError(commerceErrorText(lang, verified.code));
-              }
-            }}
-          >
-            {!sent ? (
-              <label>
-                {t(lang, "شماره موبایل نمونه", "Sample mobile")}
-                <input
-                  dir="ltr"
-                  inputMode="tel"
-                  placeholder="09120000000"
-                  value={mobile}
-                  onChange={(e) => setMobile(normalizeDigits(e.target.value))}
-                />
-              </label>
+    <div className="container page auth-page">
+      <div className="auth-layout">
+        <div className="auth-art" aria-hidden="true">
+          <img src="/images/console.webp" alt="" width={540} height={420} />
+        </div>
+        <div className="auth form-panel">
+          <div className="auth-icon">
+            {sent ? (
+              <ShieldCheck size={28} aria-hidden="true" />
             ) : (
-              <label>
-                {t(lang, "کد آزمایشی: " + DEMO_OTP, "Demo code: " + DEMO_OTP)}
-                <input
-                  dir="ltr"
-                  inputMode="numeric"
-                  key="otp"
-                  autoFocus
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(normalizeDigits(e.target.value))}
-                />
-              </label>
+              <Smartphone size={28} aria-hidden="true" />
             )}
-            {sent && (
-              <p className="muted" dir="ltr">
-                {mobile}
-              </p>
+          </div>
+          <h1>
+            {sent && !phone
+              ? t(lang, "تأیید شماره موبایل", "Verify mobile number")
+              : t(lang, "ورود به حساب", "Sign in")}
+          </h1>
+          <p className="demo-note">
+            {t(
+              lang,
+              "ورود آزمایشی؛ پیامکی ارسال نمی‌شود.",
+              "Demo sign-in; no SMS is sent.",
             )}
-            {error && <p role="alert">{error}</p>}
-            <button className="button" disabled={!ready}>
-              {sent
-                ? t(lang, "تأیید کد", "Verify code")
-                : t(lang, "دریافت کد آزمایشی", "Get demo code")}
-            </button>
-            {sent && (
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => {
-                  setError("");
-                  setSent(false);
-                  setCode("");
-                }}
-              >
-                {t(lang, "تغییر شماره", "Change number")}
+          </p>
+          {phone ? (
+            <Link className="button" href={"/" + lang + "/account"}>
+              {t(lang, "حساب کاربری", "My account")}
+            </Link>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setError("");
+                if (!sent) {
+                  if (!validMobile(mobile)) {
+                    setError(
+                      t(
+                        lang,
+                        "شماره نمونه ۱۱ رقمی وارد کنید.",
+                        "Enter an 11-digit sample number.",
+                      ),
+                    );
+                    return;
+                  }
+                  const requested = requestOtp(mobile);
+                  if (!requested.ok) {
+                    setError(commerceErrorText(lang, requested.code));
+                    return;
+                  }
+                  setMobile(requested.value.phone);
+                  setSent(true);
+                } else {
+                  const verified = login(mobile, code);
+                  if (!verified.ok)
+                    setError(commerceErrorText(lang, verified.code));
+                }
+              }}
+            >
+              {!sent ? (
+                <label>
+                  {t(lang, "شماره موبایل نمونه", "Sample mobile")}
+                  <input
+                    dir="ltr"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    maxLength={11}
+                    aria-invalid={Boolean(error)}
+                    placeholder="09120000000"
+                    value={mobile}
+                    onChange={(e) => setMobile(normalizeDigits(e.target.value))}
+                  />
+                </label>
+              ) : (
+                <label>
+                  {t(lang, "کد آزمایشی: " + DEMO_OTP, "Demo code: " + DEMO_OTP)}
+                  <input
+                    dir="ltr"
+                    inputMode="numeric"
+                    key="otp"
+                    autoFocus
+                    autoComplete="one-time-code"
+                    aria-invalid={Boolean(error)}
+                    className="otp-input"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(normalizeDigits(e.target.value))}
+                  />
+                </label>
+              )}
+              {sent && (
+                <p className="auth-mobile" dir="ltr">
+                  {mobile}
+                </p>
+              )}
+              {error && <p role="alert">{error}</p>}
+              <button className="button" disabled={!ready}>
+                {sent
+                  ? t(lang, "تأیید کد", "Verify code")
+                  : t(lang, "دریافت کد آزمایشی", "Get demo code")}
               </button>
-            )}
-          </form>
-        )}
+              {sent && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    setError("");
+                    setSent(false);
+                    setCode("");
+                  }}
+                >
+                  {t(lang, "تغییر شماره", "Change number")}
+                </button>
+              )}
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

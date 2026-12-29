@@ -10,6 +10,7 @@ import {
   Menu,
   X,
   Gamepad2,
+  LayoutGrid,
   Headphones,
   Truck,
   ShieldCheck,
@@ -58,6 +59,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const other = lang === "fa" ? "en" : "fa";
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        {t(lang, "رفتن به محتوای اصلی", "Skip to content")}
+      </a>
       <header className="header">
         <div className="container header-inner">
           <Brand />
@@ -126,6 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
               className="menu-button"
               aria-label={t(lang, "منو", "Menu")}
               aria-expanded={menu}
+              aria-controls="mobile-menu"
               onClick={() => setMenu(!menu)}
             >
               {menu ? <X /> : <Menu />}
@@ -133,7 +138,12 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menu && (
-          <nav className="mobile-menu" onClick={() => setMenu(false)}>
+          <nav
+            id="mobile-menu"
+            aria-label={t(lang, "منوی اصلی", "Main menu")}
+            className="mobile-menu"
+            onClick={() => setMenu(false)}
+          >
             {[
               ["", "خانه", "Home"],
               ["/shop", "فروشگاه", "Shop"],
@@ -155,8 +165,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         )}
       </header>
-      <main>{children}</main>
+      <main id="main-content">{children}</main>
       <footer className="footer">
+        <div className="footer-cut" aria-hidden="true" />
         <div className="container">
           <div className="benefits">
             {[
@@ -190,14 +201,25 @@ export function Shell({ children }: { children: ReactNode }) {
               )}
             </div>
             <div className="footer-links">
-              <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
-              <Link href={base + "/about"}>
-                {t(lang, "درباره ما", "About")}
-              </Link>
-              <Link href={base + "/contact"}>{t(lang, "تماس", "Contact")}</Link>
-              <Link href={base + "/help"}>
-                {t(lang, "راهنمای خرید", "Help")}
-              </Link>
+              <div>
+                <h2>{t(lang, "فروشگاه", "Store")}</h2>
+                <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
+                <Link href={base + "/about"}>
+                  {t(lang, "درباره ما", "About")}
+                </Link>
+                <Link href={base + "/shop?kind=digital"}>
+                  {t(lang, "بازی‌های دیجیتال", "Digital games")}
+                </Link>
+              </div>
+              <div>
+                <h2>{t(lang, "راهنما و پشتیبانی", "Help & support")}</h2>
+                <Link href={base + "/contact"}>
+                  {t(lang, "تماس", "Contact")}
+                </Link>
+                <Link href={base + "/help"}>
+                  {t(lang, "راهنمای خرید", "Help")}
+                </Link>
+              </div>
             </div>
           </div>
           <div className="footer-bottom">© POODVIN · 2026</div>
@@ -205,13 +227,14 @@ export function Shell({ children }: { children: ReactNode }) {
       </footer>
       <nav
         style={{
-          gridTemplateColumns: `repeat(${2 + Number(capabilities.cart) + Number(capabilities.otpDemo)}, 1fr)`,
+          gridTemplateColumns: `repeat(${3 + Number(capabilities.cart) + Number(capabilities.otpDemo)}, 1fr)`,
         }}
         className="bottom-nav"
         aria-label={t(lang, "منوی موبایل", "Mobile navigation")}
       >
         {[
           [Gamepad2, "", "خانه", "Home"],
+          [LayoutGrid, "/shop", "فروشگاه", "Shop"],
           [Search, "/search", "جستجو", "Search"],
           [ShoppingBag, "/cart", "سبد", "Cart"],
           [UserRound, "/account", "حساب", "Account"],
@@ -228,7 +251,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 key={String(p)}
                 href={base + String(p)}
                 aria-current={
-                  path === base + String(p) || (path === "/" && !p)
+                  path === base + String(p) ||
+                  (path === "/" && !p) ||
+                  (p === "/shop" &&
+                    (path.startsWith(base + "/product/") ||
+                      path.startsWith(base + "/category/")))
                     ? "page"
                     : undefined
                 }
