@@ -1,12 +1,16 @@
 import Home from "../[lang]/page";
-import { commerce } from "@/commerce";
+import { commerce, storefrontSession } from "@/commerce";
 import { StoreProvider } from "@/commerce/store-provider";
 import { Shell } from "@/components/layout/shell";
 export default async function Index() {
-  const products = await commerce.products();
+  const [products, session] = await Promise.all([
+    commerce.products(),
+    storefrontSession(),
+  ]);
   return (
     <StoreProvider
-      capabilities={commerce.capabilities}
+      capabilities={session.capabilities}
+      sessionConfig={session.sessionConfig}
       provider={commerce.provider}
       lang="fa"
       products={products}

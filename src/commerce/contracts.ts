@@ -88,6 +88,7 @@ export interface CheckoutRequest {
   shippingAddress?: string;
   coupon?: string;
   locale: Locale;
+  quoteReference?: string;
 }
 export interface CartQuote {
   subtotal: number;
@@ -97,6 +98,9 @@ export interface CartQuote {
   total: number;
   currency: "IRT";
   couponStatus: "none" | "applied" | "invalid";
+  reference?: string;
+  // Remote quotes must explicitly state whether they are ready for checkout.
+  checkoutReady?: boolean;
 }
 export interface Review {
   id: string;
@@ -122,6 +126,7 @@ export type CommerceErrorCode =
   | "invalid-coupon"
   | "invalid-customer"
   | "shipping-required"
+  | "quote-expired"
   | "payment-failed"
   | "invalid-otp"
   | "unsupported"
@@ -150,7 +155,10 @@ export interface CommerceSessionAdapter {
   toggleWishlist(
     productId: string,
   ): Awaitable<CommerceResult<CommerceSnapshot>>;
-  quote(coupon?: string): Awaitable<CommerceResult<CartQuote>>;
+  quote(
+    coupon?: string,
+    shippingAddress?: string,
+  ): Awaitable<CommerceResult<CartQuote>>;
   checkout(
     request: CheckoutRequest,
   ): Awaitable<CommerceResult<CheckoutOutcome>>;
@@ -160,4 +168,13 @@ export interface CommerceSessionAdapter {
     code: string,
   ): Awaitable<CommerceResult<CommerceSnapshot>>;
   logout?(): Awaitable<CommerceResult<CommerceSnapshot>>;
+}
+
+export interface RemoteSessionConfig {
+  url: string;
+  paymentOrigins: string[];
+}
+export interface PaymentStatus {
+  reference: string;
+  status: "pending" | "paid" | "failed" | "cancelled";
 }

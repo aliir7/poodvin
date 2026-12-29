@@ -5,7 +5,8 @@ import { Empty } from "@/components/ui/empty";
 import { t } from "@/lib/i18n";
 
 export function WishlistPage() {
-  const { lang, products, favorite, capabilities } = useStore();
+  const { lang, products, favorite, capabilities, ready, sessionError } =
+    useStore();
   if (!capabilities.wishlist)
     return (
       <div className="container page">
@@ -15,6 +16,15 @@ export function WishlistPage() {
             "این قابلیت در فروشگاه متصل فعال نیست.",
             "This feature is not available for the connected store.",
           )}
+        </p>
+      </div>
+    );
+  if (!ready && sessionError) return null;
+  if (!ready)
+    return (
+      <div className="container page">
+        <p role="status">
+          {t(lang, "در حال اتصال به فروشگاه…", "Connecting to the store…")}
         </p>
       </div>
     );

@@ -31,3 +31,12 @@ function select(): CommerceAdapter {
   throw new CommerceIntegrationError("configuration", "provider");
 }
 export const commerce = select();
+
+import { resolveSessionProfile } from "./session/gateway-config";
+let sessionProfile: ReturnType<typeof resolveSessionProfile> | undefined;
+export function storefrontSession() {
+  return (sessionProfile ??= resolveSessionProfile(
+    commerce.provider,
+    commerce.capabilities,
+  ));
+}

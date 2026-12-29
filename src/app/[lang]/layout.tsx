@@ -5,7 +5,7 @@ import { locales } from "@/lib/i18n";
 import type { Locale } from "@/commerce/contracts";
 import { StoreProvider } from "@/commerce/store-provider";
 import { Shell } from "@/components/layout/shell";
-import { commerce } from "@/commerce";
+import { commerce, storefrontSession } from "@/commerce";
 export async function generateMetadata({
   params,
 }: {
@@ -36,12 +36,16 @@ export default async function Layout({
 }) {
   const { lang } = await params;
   if (!locales.includes(lang as Locale)) notFound();
-  const products = await commerce.products();
+  const [products, session] = await Promise.all([
+    commerce.products(),
+    storefrontSession(),
+  ]);
   return (
     <html lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
       <body>
         <StoreProvider
-          capabilities={commerce.capabilities}
+          capabilities={session.capabilities}
+          sessionConfig={session.sessionConfig}
           provider={commerce.provider}
           products={products}
           lang={lang as Locale}

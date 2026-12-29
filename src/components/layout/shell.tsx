@@ -204,11 +204,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </footer>
       <nav
-        style={
-          !capabilities.cart && !capabilities.otpDemo
-            ? { gridTemplateColumns: "repeat(2, 1fr)" }
-            : undefined
-        }
+        style={{
+          gridTemplateColumns: `repeat(${2 + Number(capabilities.cart) + Number(capabilities.otpDemo)}, 1fr)`,
+        }}
         className="bottom-nav"
         aria-label={t(lang, "منوی موبایل", "Mobile navigation")}
       >

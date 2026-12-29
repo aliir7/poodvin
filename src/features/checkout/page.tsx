@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { normalizeDigits, validMobile } from "@/lib/input";
 import type { CommerceErrorCode, Order } from "@/commerce/contracts";
 import type { DemoPayment } from "@/config/demo";
@@ -10,20 +10,33 @@ import { commerceErrorText } from "@/commerce/errors";
 import { useStore } from "@/commerce/store-provider";
 import { Empty } from "@/components/ui/empty";
 import { t } from "@/lib/i18n";
+import { useQuote } from "@/commerce/use-quote";
 import { Summary } from "@/features/cart/summary";
 
 export function CheckoutPage() {
-  const { cart, lang, checkout, phone, quote, ready, capabilities } =
-    useStore();
+  const {
+    cart,
+    lang,
+    checkout,
+    phone,
+    ready,
+    capabilities,
+    provider,
+    busy,
+    sessionError,
+    products,
+  } = useStore();
   const [result, setResult] = useState<Order>();
+  const [redirect, setRedirect] = useState<string>();
+  const isDemo = provider === "demo";
   const [error, setError] = useState<CommerceErrorCode | null>(null);
+  const uncertain = provider !== "demo" && error === "unavailable";
 
   const [coupon, setCoupon] = useState("");
   const [mode, setMode] = useState<DemoPayment>("success");
-  const quoted = quote(coupon);
-  const shipping = quoted.ok && quoted.value.shippingRequired;
   const {
     register,
+    control,
     setValue,
     handleSubmit,
     formState: { errors },
@@ -33,14 +46,41 @@ export function CheckoutPage() {
   useEffect(() => {
     if (phone) setValue("phone", phone);
   }, [phone, setValue]);
-  const badCoupon = quoted.ok && quoted.value.couponStatus === "invalid";
-  function submit(data: { name: string; phone: string; address: string }) {
-    if (!ready || badCoupon || !quoted.ok) return;
-    const outcome = checkout(
+  const address = useWatch({ control, name: "address" }) ?? "";
+  const quoteState = useQuote(
+    coupon.trim(),
+    !isDemo && address.trim().length >= 5 ? address.trim() : "",
+    capabilities.checkout && cart.length > 0,
+  );
+  const quoted = quoteState.result;
+  const shipping = quoted?.ok
+    ? quoted.value.shippingRequired
+    : (quoteState.shippingRequired ??
+      cart.some(
+        (l) => products.find((p) => p.id === l.productId)?.kind === "physical",
+      ));
+  const badCoupon = quoted?.ok && quoted.value.couponStatus === "invalid";
+  const canPay = !!(
+    ready &&
+    !busy &&
+    quoted?.ok &&
+    !badCoupon &&
+    (isDemo || quoted.value.checkoutReady) &&
+    !redirect
+  );
+
+  async function submit(data: {
+    name: string;
+    phone: string;
+    address: string;
+  }) {
+    if (!canPay || !quoted?.ok) return;
+    const outcome = await checkout(
       {
         customer: { name: data.name, phone: data.phone },
-        shippingAddress: shipping ? data.address : undefined,
-        coupon,
+        shippingAddress: shipping ? data.address.trim() : undefined,
+        coupon: coupon.trim(),
+        quoteReference: quoted.value.reference,
       },
       mode,
     );
@@ -49,12 +89,28 @@ export function CheckoutPage() {
       return;
     }
     setError(null);
-    setResult(outcome.value);
+    if (outcome.value.kind === "demo-complete") setResult(outcome.value.order);
+    else {
+      setRedirect(outcome.value.url);
+      window.location.assign(outcome.value.url);
+    }
   }
   if (!capabilities.checkout)
     return (
       <div className="container page">
         <p>{commerceErrorText(lang, "unsupported")}</p>
+      </div>
+    );
+  if (!ready && sessionError) return null;
+  if (redirect)
+    return (
+      <div className="container page">
+        <p role="status">
+          {t(lang, "در حال انتقال به درگاه پرداخت…", "Redirecting to payment…")}
+        </p>
+        <a className="button" href={redirect}>
+          {t(lang, "ادامه پرداخت", "Continue to payment")}
+        </a>
       </div>
     );
   if (result)
@@ -85,19 +141,31 @@ export function CheckoutPage() {
   return (
     <div className="container page">
       <h1>{t(lang, "تسویه حساب", "Checkout")}</h1>
-      {cart.length ? (
+      {!ready ? (
+        <p role="status">
+          {t(lang, "در حال اتصال به فروشگاه…", "Connecting to the store…")}
+        </p>
+      ) : cart.length ? (
         <form className="split" onSubmit={handleSubmit(submit)}>
           <div className="form-panel">
-            <p className="demo-note">
+            {isDemo && (
+              <p className="demo-note">
+                {t(
+                  lang,
+                  "پرداخت و تحویل کد فقط آزمایشی است. اطلاعات واقعی وارد نکنید.",
+                  "Payment and code delivery are simulated. Do not enter real personal data.",
+                )}
+              </p>
+            )}
+            <label>
               {t(
                 lang,
-                "پرداخت و تحویل کد فقط آزمایشی است. اطلاعات واقعی وارد نکنید.",
-                "Payment and code delivery are simulated. Do not enter real personal data.",
+                isDemo ? "نام نمونه" : "نام و نام خانوادگی",
+                isDemo ? "Sample name" : "Full name",
               )}
-            </p>
-            <label>
-              {t(lang, "نام نمونه", "Sample name")}
               <input
+                readOnly={busy || uncertain}
+                maxLength={200}
                 {...register("name", { validate: (v) => v.trim().length >= 2 })}
               />
               {errors.name && (
@@ -111,10 +179,16 @@ export function CheckoutPage() {
               )}
             </label>
             <label>
-              {t(lang, "شماره موبایل نمونه", "Sample mobile")}
+              {t(
+                lang,
+                isDemo ? "شماره موبایل نمونه" : "شماره موبایل",
+                isDemo ? "Sample mobile" : "Mobile number",
+              )}
               <input
                 dir="ltr"
                 type="tel"
+                readOnly={busy || uncertain}
+                maxLength={20}
                 placeholder="09120000000"
                 aria-invalid={!!errors.phone}
                 {...register("phone", { validate: validMobile })}
@@ -131,8 +205,14 @@ export function CheckoutPage() {
             </label>
             {shipping && (
               <label>
-                {t(lang, "آدرس ارسال نمونه", "Sample shipping address")}
+                {t(
+                  lang,
+                  isDemo ? "آدرس ارسال نمونه" : "نشانی ارسال",
+                  isDemo ? "Sample shipping address" : "Shipping address",
+                )}
                 <textarea
+                  readOnly={busy || uncertain}
+                  maxLength={1000}
                   aria-invalid={!!errors.address}
                   {...register("address", {
                     validate: (v) => v.trim().length >= 5,
@@ -151,10 +231,16 @@ export function CheckoutPage() {
             )}
             {capabilities.coupon && (
               <label>
-                {t(lang, "کد تخفیف (POOD10)", "Coupon (POOD10)")}
+                {t(
+                  lang,
+                  isDemo ? "کد تخفیف (POOD10)" : "کد تخفیف",
+                  isDemo ? "Coupon (POOD10)" : "Coupon",
+                )}
                 <input
                   dir="ltr"
                   aria-invalid={badCoupon}
+                  readOnly={busy || uncertain}
+                  maxLength={100}
                   value={coupon}
                   onChange={(e) => {
                     setError(null);
@@ -170,36 +256,71 @@ export function CheckoutPage() {
                     )}
                   </small>
                 ) : (
-                  coupon.trim() && (
+                  quoted?.ok &&
+                  quoted.value.couponStatus === "applied" && (
                     <small className="stock" role="status">
-                      {t(lang, "۱۰٪ تخفیف اعمال شد", "10% discount applied")}
+                      {t(
+                        lang,
+                        isDemo ? "۱۰٪ تخفیف اعمال شد" : "تخفیف اعمال شد",
+                        isDemo ? "10% discount applied" : "Discount applied",
+                      )}
                     </small>
                   )
                 )}
               </label>
             )}
-            <label>
-              {t(lang, "نتیجه درگاه آزمایشی", "Test gateway result")}
-              <select
-                value={mode}
-                onChange={(e) => {
-                  setMode(e.target.value === "fail" ? "fail" : "success");
-                  setError(null);
-                }}
-              >
-                <option value="success">{t(lang, "موفق", "Success")}</option>
-                <option value="fail">{t(lang, "ناموفق", "Failure")}</option>
-              </select>
-            </label>
-            {error && <p role="alert">{commerceErrorText(lang, error)}</p>}
+            {isDemo && (
+              <label>
+                {t(lang, "نتیجه درگاه آزمایشی", "Test gateway result")}
+                <select
+                  value={mode}
+                  onChange={(e) => {
+                    setMode(e.target.value === "fail" ? "fail" : "success");
+                    setError(null);
+                  }}
+                >
+                  <option value="success">{t(lang, "موفق", "Success")}</option>
+                  <option value="fail">{t(lang, "ناموفق", "Failure")}</option>
+                </select>
+              </label>
+            )}
+            {error && (
+              <p role="alert">
+                {!isDemo && error === "unavailable"
+                  ? t(
+                      lang,
+                      "نتیجه شروع پرداخت مشخص نیست. بدون تغییر اطلاعات دوباره تلاش کنید.",
+                      "Payment initiation is uncertain. Retry without changing your details.",
+                    )
+                  : !isDemo && error === "payment-failed"
+                    ? t(
+                        lang,
+                        "شروع پرداخت ناموفق بود. دوباره تلاش کنید.",
+                        "Payment could not be initiated. Try again.",
+                      )
+                    : !isDemo && error === "invalid-customer"
+                      ? t(
+                          lang,
+                          "اطلاعات مشتری را بررسی کنید.",
+                          "Check your customer details.",
+                        )
+                      : !isDemo && error === "shipping-required"
+                        ? t(
+                            lang,
+                            "نشانی ارسال را وارد کنید.",
+                            "Enter your shipping address.",
+                          )
+                        : commerceErrorText(lang, error)}
+              </p>
+            )}
           </div>
-          <Summary coupon={coupon}>
-            <button
-              className="button"
-              type="submit"
-              disabled={!ready || badCoupon || !quoted.ok}
-            >
-              {t(lang, "پرداخت آزمایشی", "Simulate payment")}
+          <Summary quoteState={quoteState}>
+            <button className="button" type="submit" disabled={!canPay}>
+              {t(
+                lang,
+                isDemo ? "پرداخت آزمایشی" : "ادامه پرداخت",
+                isDemo ? "Simulate payment" : "Continue to payment",
+              )}
             </button>
           </Summary>
         </form>

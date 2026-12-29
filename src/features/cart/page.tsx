@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { Summary } from "./summary";
 
 export function CartPage() {
-  const { cart, lang, capabilities } = useStore();
+  const { cart, lang, capabilities, ready, sessionError } = useStore();
   if (!capabilities.cart)
     return (
       <div className="container page">
@@ -18,6 +18,15 @@ export function CartPage() {
             "این قابلیت در فروشگاه متصل فعال نیست.",
             "This feature is not available for the connected store.",
           )}
+        </p>
+      </div>
+    );
+  if (!ready && sessionError) return null;
+  if (!ready)
+    return (
+      <div className="container page">
+        <p role="status">
+          {t(lang, "در حال اتصال به فروشگاه…", "Connecting to the store…")}
         </p>
       </div>
     );

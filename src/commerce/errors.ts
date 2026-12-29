@@ -34,6 +34,10 @@ const messages: Record<CommerceErrorCode, Localized> = {
     fa: "نشانی نمونه را وارد کنید.",
     en: "Enter a sample shipping address.",
   },
+  "quote-expired": {
+    fa: "مبلغ سفارش تغییر کرده است. خلاصه سفارش را دوباره بررسی کنید.",
+    en: "Your quote has expired. Review the updated summary.",
+  },
   "payment-failed": {
     fa: "پرداخت آزمایشی ناموفق بود. دوباره تلاش کنید.",
     en: "Test payment failed. Try again.",

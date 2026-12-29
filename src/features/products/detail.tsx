@@ -8,8 +8,17 @@ import { ProductCard } from "./card";
 import { money, t } from "@/lib/i18n";
 
 export function Detail({ product: p }: { product: Product }) {
-  const { lang, add, toggle, favorite, products, ready, capabilities } =
-    useStore();
+  const {
+    lang,
+    add,
+    toggle,
+    favorite,
+    products,
+    ready,
+    capabilities,
+    busy,
+    provider,
+  } = useStore();
   const [id, setId] = useState(p.variants[0].id);
   const variant = p.variants.find((v) => v.id === id)!;
   return (
@@ -50,7 +59,7 @@ export function Detail({ product: p }: { product: Product }) {
               </button>
             ))}
           </div>
-          {!capabilities.cart && (
+          {provider !== "demo" && (
             <p className="muted">
               {t(
                 lang,
@@ -69,7 +78,9 @@ export function Detail({ product: p }: { product: Product }) {
             {capabilities.cart && (
               <button
                 className="button"
-                disabled={!ready || !variant.stock}
+                disabled={
+                  !ready || busy || (provider === "demo" && !variant.stock)
+                }
                 onClick={() => add(p.id, id)}
               >
                 <ShoppingBag size={20} />
@@ -86,7 +97,7 @@ export function Detail({ product: p }: { product: Product }) {
               <button
                 className="secondary-button"
                 aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
-                disabled={!ready}
+                disabled={!ready || busy}
                 aria-pressed={favorite.includes(p.id)}
                 onClick={() => toggle(p.id)}
               >

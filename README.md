@@ -1,6 +1,6 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.3.0.
+Headless commerce storefront — Gaming demo v0.4.0.
 
 ## Local development
 
@@ -15,7 +15,7 @@ Open http://localhost:3000/fa/ (Persian) or /en/ (English).
 
 ## Commerce provider
 
-Copy .env.example to .env.local and configure the provider. See [integration instructions and REST contract](docs/integrations/commerce-contract.md). Never use NEXT_PUBLIC for credentials.
+Copy .env.example to .env.local and configure the provider. See [catalog integration](docs/integrations/commerce-contract.md) and [session gateway contract](docs/integrations/session-gateway.md). Never use NEXT_PUBLIC for credentials.
 
 ## Demo journey
 
@@ -46,6 +46,6 @@ For the static browser suite, serve `out/` with directory indexes and set `TEST_
 
 ## Scope
 
-Demo, WooCommerce v3 catalog and Custom REST v1 catalog adapters are selectable via environment variables. Remote adapters are read-only in this release; checkout/account/orders are deliberately disabled outside Demo. Reviews are disabled by capability; actual OTP service and payment integration are out of scope for the demo. Prototype imagery is AI-generated, including fictional names, and needs similarity/licensing review before commercial distribution. The header and footer use a provisional interwoven mark. Final concept B lettering and vector refinement are pending. Font licenses are included.
+Demo, WooCommerce v3 catalog and Custom REST v1 catalog adapters are selectable via environment variables. Remote catalogs default to read-only. Configure an optional external browser-session gateway for authoritative cart, wishlist, quote, checkout redirects and backend-verified payment status. Actual account authentication, order history and digital entitlements remain disabled outside Demo. Reviews are disabled by capability; actual OTP service and payment integration are out of scope for the demo. Prototype imagery is AI-generated, including fictional names, and needs similarity/licensing review before commercial distribution. The header and footer use a provisional interwoven mark. Final concept B lettering and vector refinement are pending. Font licenses are included.
 
 See [architecture](docs/architecture.md) and [commerce integration boundary](docs/integrations/commerce-contract.md) for decisions, current capabilities and integration requirements.

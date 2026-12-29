@@ -1,4 +1,4 @@
-# Commerce integration boundary — v0.3.0
+# Commerce integration boundary — v0.4.0
 
 ## Capability matrix
 
@@ -6,11 +6,13 @@
 | --- | --- | --- | --- |
 | Product/category catalog, variants, search, filters, sorting, pagination | Sample data | Build-time read-only API | Build-time read-only API |
 | Native purchase page | — | Same-origin HTTPS product permalink, if present | Optional HTTPS purchaseUrl supplied by provider |
-| Cart, quote, coupon, checkout | Simulated | Not yet integrated | Not yet integrated |
-| Account/OTP, orders, wishlist, digital codes | Simulated, browser-only | Disabled | Disabled |
+| Cart, quote, coupon, checkout | Simulated | Optional external session gateway | Optional external session gateway |
+| Wishlist | Simulated, browser-only | Optional external session gateway | Optional external session gateway |
+| Account/OTP, order history, digital codes | Simulated, browser-only | Disabled | Disabled |
+| Payment status | Simulated | Optional external session gateway | Optional external session gateway |
 | Reviews | Disabled | Disabled | Disabled |
 
-The storefront uses normalized public data from the selected adapter, not provider HTTP calls in React. Remote mutations and authentication are deliberately disabled. Remote mode never uses Demo localStorage or simulates a paid order. Backend claims cannot enable functionality the storefront has not implemented. Changing providers requires rebuilding.
+The storefront uses normalized public data from the selected adapter, not provider HTTP calls in React. Remote catalogs remain read-only by default. An optional [session gateway](session-gateway.md) enables the implemented operations if advertised by the gateway. Authentication, order history and digital entitlements outside Demo remain disabled. Remote mode never uses Demo localStorage or simulates a paid order. Changing providers requires rebuilding.
 
 ## Setup
 
@@ -36,7 +38,7 @@ GET capabilities returns:
 {"cart":false,"checkout":false,"otpDemo":false,"wishlist":false,"reviews":false,"coupon":false,"digitalDelivery":false}
 ```
 
-All keys must exist and be boolean. For this release the storefront exposes only its read-only capability profile regardless of the advertised values.
+All keys must exist and be boolean. Catalog capabilities do not directly enable session operations: only the configured gateway’s versioned capability handshake does. No gateway means a read-only catalog.
 
 GET products?page=1&pageSize=100 returns:
 
@@ -82,11 +84,11 @@ GET categories?page=1&pageSize=100 returns the same envelope with items of the s
 | Remote catalog | Prerendered snapshot | Prerendered snapshot |
 | Catalog/new routes update | Rebuild | Rebuild |
 | Secrets | Server/build environment | Build environment only, never serve .next or source |
-| Live cart, checkout and session operations | Future secure server integration | Future external secure backend or browser-safe commerce gateway |
+| Live cart, checkout and session operations | Optional external session gateway | Same optional external session gateway |
 
 Use the same profile at build and Node start. Docker supports BuildKit secret mounting for the build (see README); the static host serves only out/. No NEXT_PUBLIC private credentials.
 
-The existing CommerceSessionAdapter defines cart mutations, quote, checkout outcome, customer session and order state. Before enabling real commerce, add a separate asynchronous session implementation and validated secure API contract, loading/error handling, authoritative prices, inventory enforcement, shipping/coupon rules, backend-issued payment redirects, server-verified payment results, idempotency, and authorized code delivery. Never treat browser storage or a returned redirect as proof of payment. Real OTP is out of the v0.3 scope.
+CommerceSessionAdapter now has a remote implementation for the [session gateway contract](session-gateway.md). The recipient backend must implement it, including inventory, prices, quote references, shipping/coupons, idempotency, verified payment status and secure session ownership. Never treat browser storage or a returned redirect as proof of payment. Real OTP and digital code entitlement delivery remain outside the approved demo scope.
 
 Fixture tests exercise actual v3/REST-shaped HTTP mappings and contract errors; no external merchant account, gateway or payment has been tested. Live compatibility requires a test WooCommerce shop / specified custom API and credentials. Do not send production secrets in chat or commit them.
 

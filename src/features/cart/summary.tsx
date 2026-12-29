@@ -1,19 +1,34 @@
 "use client";
 import { useStore } from "@/commerce/store-provider";
 import { commerceErrorText } from "@/commerce/errors";
+import { useQuote, type QuoteState } from "@/commerce/use-quote";
 import { money, t } from "@/lib/i18n";
-
 export function Summary({
-  coupon = "",
+  quoteState,
   children,
 }: {
-  coupon?: string;
+  quoteState?: QuoteState;
   children: React.ReactNode;
 }) {
-  const { quote, lang } = useStore();
-  const result = quote(coupon);
+  // When embedded in checkout, use precisely the same quote as the submit button.
+  const own = useQuote("", "", !quoteState);
+  const { result, refresh } = quoteState ?? own;
+  const { lang, provider } = useStore();
+  if (!result)
+    return (
+      <p role="status">
+        {t(lang, "در حال محاسبه سفارش…", "Calculating your order…")}
+      </p>
+    );
   if (!result.ok)
-    return <p role="alert">{commerceErrorText(lang, result.code)}</p>;
+    return (
+      <div role="alert">
+        <p>{commerceErrorText(lang, result.code)}</p>
+        <button type="button" className="secondary-button" onClick={refresh}>
+          {t(lang, "تلاش مجدد", "Retry quote")}
+        </button>
+      </div>
+    );
   const s = result.value;
   return (
     <aside className="summary">
@@ -32,6 +47,15 @@ export function Summary({
         <span>{t(lang, "مبلغ نهایی", "Total")}</span>
         <strong>{money(lang, s.total)}</strong>
       </div>
+      {provider !== "demo" && !s.checkoutReady && s.shippingRequired && (
+        <p className="muted">
+          {t(
+            lang,
+            "برای مبلغ نهایی، نشانی ارسال را وارد کنید.",
+            "Enter a shipping address for your final quote.",
+          )}
+        </p>
+      )}
       {children}
     </aside>
   );

@@ -5,7 +5,8 @@ import type { Product } from "@/commerce/contracts";
 import { money, t } from "@/lib/i18n";
 import { useStore } from "@/commerce/store-provider";
 export function ProductCard({ product: p }: { product: Product }) {
-  const { lang, toggle, favorite, add, ready, capabilities } = useStore();
+  const { lang, toggle, favorite, add, ready, capabilities, busy, provider } =
+    useStore();
   return (
     <article
       className="product-card"
@@ -33,7 +34,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           className="favorite"
           aria-label={t(lang, "علاقه‌مندی", "Wishlist") + " · " + p.name[lang]}
           aria-pressed={favorite.includes(p.id)}
-          disabled={!ready}
+          disabled={!ready || busy}
           onClick={() => toggle(p.id)}
         >
           <Heart
@@ -56,7 +57,9 @@ export function ProductCard({ product: p }: { product: Product }) {
                 t(lang, "افزودن به سبد", "Add to cart") + " · " + p.name[lang]
               }
               onClick={() => add(p.id, p.variants[0].id)}
-              disabled={!ready || !p.variants[0]?.stock}
+              disabled={
+                !ready || busy || (provider === "demo" && !p.variants[0]?.stock)
+              }
             >
               <Plus size={21} />
             </button>
