@@ -1,8 +1,8 @@
-# Getting started and delivery — v0.9.0
+# Getting started and delivery — v1.0.0
 
 ## Quick start
 
-Requirements: Node.js 24 and npm, plus network access to the configured npm registry.
+Requirements: Node.js 24 LTS (see .nvmrc) and npm, plus network access to the configured npm registry.
 
 ```sh
 npm ci

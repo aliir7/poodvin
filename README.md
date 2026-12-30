@@ -1,8 +1,10 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.9.0.
+Headless commerce storefront — Gaming demo v1.0.0 — local QA handoff.
 
 See the [installation, deployment and customization guide](docs/guides/getting-started.md) for a complete handoff.
+
+See the [Persian local QA checklist](docs/quality/local-qa.fa.md), [changelog](CHANGELOG.md) and [release verification](docs/quality/release-v1.md). This is the first Gaming demo milestone, not a cleared commercial release.
 
 ## Local development
 
