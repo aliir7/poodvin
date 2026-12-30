@@ -1,4 +1,4 @@
-# Commerce integration boundary — v0.4.0
+# Commerce integration boundary — v0.7.0
 
 ## Capability matrix
 
@@ -23,7 +23,7 @@ Copy .env.example to .env.local (never commit). Select exactly one POODVIN_PROVI
 - POODVIN_WOO_URL: store root (may include WordPress subdirectory), HTTPS, no query/hash.
 - POODVIN_WOO_KEY / POODVIN_WOO_SECRET: a read-only WooCommerce REST API key for a user authorized to read products, categories and the currency setting. Basic Authorization is used server-side only; URLs never contain keys.
 - POODVIN_WOO_CURRENCY: IRR (rial) or IRT (toman); the configured value must match GET settings/general/woocommerce_currency. Other currencies, including plugin-specific alternative codes, are not supported without mapping.
-- Endpoints relative to /wp-json/wc/v3/: products?status=publish, products/categories, products/{id}/variations, settings/general/woocommerce_currency. Page size 100, X-WP-TotalPages required. See [WooCommerce REST API v3](https://woocommerce.github.io/woocommerce-rest-api-docs/).
+- Endpoints relative to /wp-json/wc/v3/: products?status=publish, products/categories, products/{id}/variations, settings/general/woocommerce_currency. Page size 100, X-WP-TotalPages required; a product may have at most 1,000 variations. See [WooCommerce REST API v3](https://woocommerce.github.io/woocommerce-rest-api-docs/).
 - Supports published simple and variable products visible in the catalog (visible/catalog), published priced variants, images, localized domain fields, multiple category slugs and verified same-origin HTTPS purchase permalinks. External/grouped/hidden/search-only/unpriced products and mixed physical/digital variants are omitted in this version. Woo supplies its own source language; v0.3 copies it to fa/en rather than invent translations. Platform is not inferred.
 - Integer IRT prices; IRR must divide exactly by 10. Decimal zeros accepted, fractional toman or unsupported currencies fail rather than round. Managed stock uses provided quantities; untracked stock is an availability indicator (1), not actual inventory. Backorders are not represented as available. WordPress HTML descriptions are reduced to plain text, not rendered as HTML. Missing/unsafe images use a neutral placeholder.
 - Payment, shipping, coupons, real customer identity and digital entitlements are managed by the source shop. The external link is a product page, not an add-to-cart or payment-completion guarantee.
@@ -73,7 +73,7 @@ GET categories?page=1&pageSize=100 returns the same envelope with items of the s
 ```
 
 - Stable pagination, pageSize exactly 100, total/pageCount consistent on every page, empty catalog pageCount 0. Products and categories must have unique identifiers/route slugs and valid references. Slugs allow letters (including Persian), digits, marks, hyphens and underscores; no path traversal or encoded path separators. category can be empty, categorySlugs optional. At least one uniquely identified variant. Amounts and stock are nonnegative safe integers; prices in toman, no currency conversion. Names/descriptions are plain text. Optional purchaseUrl is HTTPS (no embedded credentials). All catalog fields are public; do not include sensitive data in them.
-- Remote response validation uses Zod, strips unknown fields, and rejects broken references. Each endpoint allows at most 100 pages (10,000 rows). Catalog reads time out after 15 seconds per request, reject redirects, normalize errors without raw response bodies or credentials. HTTP is only accepted for loopback fixtures.
+- Remote response validation uses Zod, strips unknown fields, and rejects broken references. Each endpoint allows at most 100 pages (10,000 rows). Catalog reads time out after 15 seconds per request, reject redirects, normalize errors without raw response bodies or credentials. HTTP is only accepted for loopback fixtures. Paths must stay within the configured API base before credentials are attached. JSON responses are limited to 16 MiB per response at the application reader; the framework cache may buffer the response earlier, so this is not a network-level request-size limit.
 - Both profiles consume the complete public snapshot; filters and searches run on that local snapshot. This is optimized for small/medium catalogs, not unlimited inventory; large catalog support requires a different pagination and revalidation strategy.
 
 ## Deployment and next integration boundary

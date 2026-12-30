@@ -17,6 +17,8 @@ const localized = z.object({
 });
 export function safeUrl(value: string) {
   try {
+    if (!/^https:\/\//i.test(value) || /[\u0000-\u0020\u007f\\]/.test(value))
+      return false;
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password;
   } catch {

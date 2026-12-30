@@ -11,6 +11,7 @@ export function generateMetadata() {
   const { indexable } = seoSettings();
   return { robots: { index: indexable, follow: true } };
 }
+export const dynamicParams = false;
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }

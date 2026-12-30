@@ -56,7 +56,9 @@ export function CartLines() {
                 disabled={
                   !ready ||
                   busy ||
-                  (provider === "demo" && l.quantity >= (v?.stock ?? 0))
+                  (provider === "demo"
+                    ? l.quantity >= (v?.stock ?? 0)
+                    : l.quantity >= 9999)
                 }
                 onClick={() => qty(l.productId, l.variantId, l.quantity + 1)}
               >

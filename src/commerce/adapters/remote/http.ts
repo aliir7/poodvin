@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  endpointUrl,
+  withinEndpoint,
+  readBoundedJson,
+} from "../../../lib/security/transport";
+export const MAX_CATALOG_RESPONSE_BYTES = 16 * 1024 * 1024;
 
 export class CommerceIntegrationError extends Error {
   constructor(
@@ -22,18 +28,7 @@ export function invalid(operation: string): never {
 
 export function endpointBase(raw: string | undefined, operation: string): URL {
   try {
-    const url = new URL(raw ?? "");
-    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-    if (
-      (url.protocol !== "https:" && !(loopback && url.protocol === "http:")) ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    )
-      throw Error();
-    url.pathname = url.pathname.replace(/\/*$/, "/");
-    return url;
+    return endpointUrl(raw ?? "");
   } catch {
     throw new CommerceIntegrationError("configuration", operation);
   }
@@ -60,7 +55,15 @@ export function createReader(
     schema: z.ZodType<T>,
     query: Record<string, string> = {},
   ) {
-    const url = new URL(path, base);
+    let url: URL;
+    try {
+      url = withinEndpoint(base, path);
+    } catch {
+      throw new CommerceIntegrationError(
+        "configuration",
+        "catalog request path",
+      );
+    }
     for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
     let response: Response;
     try {
@@ -76,14 +79,16 @@ export function createReader(
     } catch {
       throw new CommerceIntegrationError("unavailable", path);
     }
-    if (!response.ok)
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => undefined);
       throw new CommerceIntegrationError(
         [401, 403].includes(response.status) ? "unauthorized" : "unavailable",
         path,
       );
+    }
     let body: unknown;
     try {
-      body = await response.json();
+      body = await readBoundedJson(response, MAX_CATALOG_RESPONSE_BYTES);
     } catch {
       invalid(path);
     }

@@ -35,7 +35,45 @@ try {
       await route.abort();
     } else await route.continue();
   });
-  await page.goto(base + "/en/product/connected-fixture/");
+  const productResponse = await page.goto(
+    base + "/en/product/connected-fixture/",
+  );
+  if (process.env.TEST_SECURITY_HEADERS === "1") {
+    const policy = productResponse.headers()["content-security-policy"];
+    assert(policy.includes("connect-src 'self' http://127.0.0.1:3194"));
+    assert(!policy.includes(":3193"));
+    // The local catalog port is deliberately not allowed by the browser policy.
+    const blocked = await page.evaluate(async () => {
+      const violation = new Promise((resolve) => {
+        const listener = (event) => {
+          if (
+            event.violatedDirective === "connect-src" &&
+            event.blockedURI.includes(":3193")
+          ) {
+            document.removeEventListener("securitypolicyviolation", listener);
+            resolve(true);
+          }
+        };
+        document.addEventListener("securitypolicyviolation", listener);
+        setTimeout(() => {
+          document.removeEventListener("securitypolicyviolation", listener);
+          resolve(false);
+        }, 1000);
+      });
+      // Only a local, isolated fixture. No merchant data or credentials.
+      await fetch("http://127.0.0.1:3193/health").catch(() => undefined);
+      return violation;
+    });
+    assert.equal(blocked, true, "Browser must block direct catalog API access");
+  }
+  if (process.env.TEST_UNTRUSTED_CONTENT === "1") {
+    const data = (
+      await page.locator('script[type="application/ld+json"]').allTextContents()
+    ).map((text) => JSON.parse(text));
+    const product = data.find((value) => value["@type"] === "Product");
+    assert(product.description.includes("</script><script>"));
+    assert.equal(await page.evaluate(() => window.__poodvinUnsafe), undefined);
+  }
   await page.getByText("Could not connect to the store. Try again.").waitFor();
   await page.getByRole("button", { name: "Retry connection" }).click();
 
@@ -99,6 +137,17 @@ try {
   await page.getByRole("button", { name: "Confirm simulated payment" }).click();
   await page.getByText("Payment confirmed by the store.").waitFor();
   const paidReference = new URL(page.url()).searchParams.get("reference");
+  await page.goto(
+    base +
+      "/en/payment-result/?reference=" +
+      paidReference +
+      "&reference=fake&status=paid",
+  );
+  await page.getByText("Payment reference is missing.").waitFor();
+  assert.equal(
+    await page.getByText("Payment confirmed by the store.").count(),
+    0,
+  );
   const stranger = await browser.newPage();
   await stranger.goto(
     base + "/en/payment-result/?reference=" + paidReference + "&status=paid",

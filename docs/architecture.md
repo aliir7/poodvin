@@ -1,4 +1,4 @@
-# Poodvin v0.4.0 — Gaming commerce foundation
+# Poodvin v0.7.0 — Gaming commerce foundation
 
 - Product: multi-purpose Persian-first headless storefront. Gaming first, Electronics and Fashion planned.
 - Design: approved Blue + Lime palette, expressive gradients and geometry; Dastkhat and Space Grotesk. Design tokens in src/themes/gaming/tokens.css. Theme components still share the demo implementation and will be separated as other themes are developed.
@@ -9,6 +9,9 @@
 - ADR 005: real payments must be initiated and verified by backend. This demo simulates success/failure and generates fake digital codes.
 - ADR 006: independent theme tokens; reusable component styling to be expanded.
 - ADR 007: feature modules now separate products/catalog, cart, checkout, account, orders and wishlist. Layout and shared UI are separate. Route files compose features; components consume the provider instead of the demo pricing/session engine.
-- Pending: real merchant gateway implementation/validation, real inventory/provider compatibility, reviews where supported, SEO sitemap/structured data, commercial asset review, logo vector refinement and other themes.
+- Pending: real merchant gateway implementation/validation, real inventory/provider compatibility, reviews where supported, commercial asset review, logo vector refinement and other themes.
 
 See [Commerce integration boundary](integrations/commerce-contract.md) for the current interface and requirements for the next integration phase.
+
+- Security baseline: shared endpoint and response validation, server-only catalog credentials, validated payment redirects and session data, Node response headers and equivalent exported static-host configuration. See [security audit](quality/security-audit.md).
+- SEO: localized canonical metadata, sitemap, robots, and structured data are implemented; production indexing is opt-in. See [SEO and performance](quality/seo-performance.md).

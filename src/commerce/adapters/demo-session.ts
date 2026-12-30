@@ -19,6 +19,7 @@ export function quoteDemo(
   coupon = "",
 ): CommerceResult<CartQuote> {
   try {
+    if (coupon.length > 100) return { ok: false, code: "invalid-coupon" };
     const normalized = normalizeDigits(coupon);
     return {
       ok: true,
@@ -112,13 +113,17 @@ export function createDemoSession(
         return { ok: false, code: "invalid-coupon" } as const;
       if (
         request.customer.name.trim().length < 2 ||
-        !validMobile(request.customer.phone)
+        request.customer.name.length > 200 ||
+        request.customer.phone.length > 20 ||
+        !validMobile(request.customer.phone) ||
+        !["fa", "en"].includes(request.locale)
       ) {
         return { ok: false, code: "invalid-customer" } as const;
       }
       if (
-        quote.value.shippingRequired &&
-        (request.shippingAddress?.trim().length ?? 0) < 5
+        (request.shippingAddress?.length ?? 0) > 1000 ||
+        (quote.value.shippingRequired &&
+          (request.shippingAddress?.trim().length ?? 0) < 5)
       ) {
         return { ok: false, code: "shipping-required" } as const;
       }

@@ -114,6 +114,7 @@ export function StoreProvider({
         demo.current = createDemoSession(products, initial);
         current.current = demo.current;
         setSaved(demo.current.snapshot());
+        setRevision((n) => n + 1);
         setReady(true);
       };
       try {
@@ -145,6 +146,7 @@ export function StoreProvider({
           const snapshot = await engine.snapshot();
           if (!active) return;
           setSaved(snapshot);
+          setRevision((n) => n + 1);
           setReady(true);
         })
         .catch(() => {
@@ -248,14 +250,17 @@ export function StoreProvider({
       if (provider === "demo") return quoteDemo(saved.cart, products, coupon);
       const engine = remote.current;
       if (!engine) return notReady;
-      return engine.quote(coupon, shippingAddress);
+      const result = await engine.quote(coupon, shippingAddress);
+      return current.current === engine ? result : notReady;
     },
     [capabilities.cart, ready, provider, saved.cart, products],
   );
   const paymentStatus = useCallback(
     async (reference: string) => {
       const engine = remote.current;
-      return engine && ready ? engine.paymentStatus(reference) : notReady;
+      if (!engine || !ready) return notReady;
+      const result = await engine.paymentStatus(reference);
+      return current.current === engine ? result : notReady;
     },
     [ready],
   );

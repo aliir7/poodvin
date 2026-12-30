@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { capabilitySchema, integer } from "../adapters/remote/schema";
 import type { CommerceErrorCode } from "../contracts";
+import { normalizeMobile, validMobile } from "../../lib/input";
 export const id = z.string().min(1).max(200);
 export const reference = z
   .string()
@@ -38,9 +39,30 @@ export const quoteSchema = z
   .refine(
     (q) =>
       q.discount <= q.subtotal &&
+      Number.isSafeInteger(q.subtotal - q.discount + q.shipping) &&
       q.total === q.subtotal - q.discount + q.shipping &&
       !(q.checkoutReady && q.couponStatus === "invalid"),
   );
+// These limits mirror the storefront fields. The backend must enforce its own
+// validation, authorization, inventory and quote binding.
+export const quantity = integer.max(9999);
+export const couponInput = z
+  .string()
+  .max(100)
+  .transform((v) => v.trim());
+export const addressInput = z
+  .string()
+  .max(1000)
+  .transform((v) => v.trim());
+export const customerInput = z.object({
+  name: z
+    .string()
+    .max(200)
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 2),
+  phone: z.string().max(20).refine(validMobile).transform(normalizeMobile),
+});
+export const checkoutLocale = z.enum(["fa", "en"]);
 export const redirectSchema = z.object({
   kind: z.literal("redirect"),
   url: z.string().max(4096),

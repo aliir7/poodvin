@@ -15,20 +15,25 @@ export function totals(lines: CartLine[], products: Product[], coupon: string) {
       !v ||
       l.quantity < 1 ||
       l.quantity > v.stock ||
-      !Number.isInteger(l.quantity)
+      !Number.isSafeInteger(l.quantity) ||
+      !Number.isSafeInteger(v.price) ||
+      v.price < 0
     )
       throw new Error("Invalid cart line");
     seen.add(key);
     subtotal += v.price * l.quantity;
+    if (!Number.isSafeInteger(subtotal)) throw new Error("Invalid cart total");
     shippingRequired ||= p.kind === "physical";
   }
-  const discount = isCouponValid(coupon) ? Math.floor(subtotal * 0.1) : 0;
+  const discount = isCouponValid(coupon) ? Math.floor(subtotal / 10) : 0;
   const shipping = shippingRequired ? 85000 : 0;
+  const total = subtotal - discount + shipping;
+  if (!Number.isSafeInteger(total)) throw new Error("Invalid cart total");
   return {
     subtotal,
     discount,
     shipping,
     shippingRequired,
-    total: subtotal - discount + shipping,
+    total,
   };
 }

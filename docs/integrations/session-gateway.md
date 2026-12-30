@@ -1,4 +1,4 @@
-# Poodvin session gateway — v1 (storefront v0.4.0)
+# Poodvin session gateway — v1 (storefront v0.7.0)
 
 This is an external backend contract, not a server implementation bundled with the storefront. Use it with either WooCommerce or custom REST catalog adapters. Both Node/Docker and Static Export call the same browser-facing HTTPS API. No Next.js Route Handler, independent database, private gateway key or WooCommerce write credential is exposed by the storefront. The test fixture is not suitable for deployment.
 
@@ -13,6 +13,8 @@ This is an external backend contract, not a server implementation bundled with t
   The storefront enables cart, wishlist, coupon (only with cart), checkout (only with cart), and payment status (only with checkout). Real OTP, reviews, account orders and digital delivery are not activated even if advertised. Catalog capabilities and session gateway capabilities are distinct; configure a gateway for the exact same merchant/catalog. Rebuild if gateway capabilities/configuration change. No catalog, gateway or payment secrets are transmitted with public config.
 
 ## Transport, cookies and security
+
+The storefront validates outgoing session inputs, bounds JSON responses to 2 MiB at the application reader, and restricts browser API access to the configured endpoint. The CSP connect-src includes only the storefront and the configured public session origin; private catalog APIs are not allowed as browser connections. Session responses must not be cached by the gateway or CDN. The backend must enforce its own validation, authentication, rate limiting, CSRF, ownership and payment verification; these frontend checks are not a security boundary for the backend.
 
 All browser calls use credentials: include, cache: no-store, redirect: error, X-Poodvin-Request: 1 and JSON for mutations; checkout also sends Idempotency-Key. The configured gateway must establish/maintain an anonymous or authenticated **server-owned session** using HttpOnly, Secure cookies. Prefer a same-origin reverse proxy or same-site HTTPS subdomain; cross-site cookies may be denied by browsers. For a cross-site deployment use appropriate SameSite cookie settings and validate browser support; never work around browser restrictions with exposed private credentials.
 
@@ -60,7 +62,7 @@ GET session/checkout/status?reference=order_d4 returns:
 ```json
 {"reference":"order_d4","status":"pending"}
 ```
-Status enum pending, paid, failed, cancelled. Restrict reads to the originating authorized session even if a reference is guessed. Return 404/403 if unauthorized; verify callbacks with payment provider and match amount/currency/order ID before reporting paid. The UI only trusts this gateway API, not redirect query parameters such as status=paid. It accepts a result only when the returned reference matches. Verification failures and missing references display an unverified state, not payment success. Payment-result routes are noindex and do not render digital codes. Backend remains responsible for verified fulfillment, webhook idempotency, expiry/reconciliation, preventing duplicate charges and handling refunds. Live gateway and callbacks require real merchant integration testing.
+Status enum pending, paid, failed, cancelled. Restrict reads to the originating authorized session even if a reference is guessed. Return 404/403 if unauthorized; verify callbacks with payment provider and match amount/currency/order ID before reporting paid. The UI only trusts this gateway API, not redirect query parameters such as status=paid. It rejects duplicate reference parameters and accepts a result only when the returned reference matches the current session request. Verification failures and missing references display an unverified state, not payment success. Payment-result routes are noindex and do not render digital codes. Backend remains responsible for verified fulfillment, webhook idempotency, expiry/reconciliation, preventing duplicate charges and handling refunds. Live gateway and callbacks require real merchant integration testing.
 
 ## WooCommerce mapping
 

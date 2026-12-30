@@ -38,5 +38,8 @@ export function storefrontSession() {
   return (sessionProfile ??= resolveSessionProfile(
     commerce.provider,
     commerce.capabilities,
-  ));
+  ).catch((error: unknown) => {
+    sessionProfile = undefined;
+    throw error;
+  }));
 }

@@ -9,7 +9,12 @@ import type {
   PaymentStatus,
   RemoteSessionConfig,
 } from "../contracts";
-import { normalizeMobile } from "../../lib/input";
+import {
+  endpointUrl,
+  withinEndpoint,
+  paymentRedirect,
+  readBoundedJson,
+} from "../../lib/security/transport";
 import {
   snapshotSchema,
   quoteSchema,
@@ -18,23 +23,16 @@ import {
   resultSchema,
   reference,
   errorSchema,
+  id,
+  quantity,
+  couponInput,
+  addressInput,
+  customerInput,
+  checkoutLocale,
 } from "./schema";
 
 const unavailable = { ok: false, code: "unavailable" } as const;
-function validGatewayUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return (
-      !url.username &&
-      !url.password &&
-      (url.protocol === "https:" ||
-        (url.protocol === "http:" &&
-          ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
-    );
-  } catch {
-    return false;
-  }
-}
+const MAX_SESSION_RESPONSE_BYTES = 2 * 1024 * 1024;
 const snapshot = (data: z.infer<typeof snapshotSchema>): CommerceSnapshot => ({
   cart: data.cart,
   favorite: data.favorite,
@@ -46,7 +44,7 @@ export function createRemoteSession(
   config: RemoteSessionConfig,
   fetcher: typeof fetch = fetch,
 ) {
-  const base = new URL(config.url);
+  const base = endpointUrl(config.url);
   // A checkout retry using the same quote and request reuses the idempotency key.
   // The backend must enforce idempotency and single consumption of a quote.
   let attempt: { input: string; key: string } | undefined;
@@ -58,7 +56,7 @@ export function createRemoteSession(
     key?: string,
   ): Promise<CommerceResult<T>> {
     try {
-      const response = await fetcher(new URL(path, base), {
+      const response = await fetcher(withinEndpoint(base, path), {
         method: body === undefined ? "GET" : method,
         credentials: "include",
         cache: "no-store",
@@ -74,9 +72,12 @@ export function createRemoteSession(
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
       // Only a valid explicit application error on 4xx is shown. Never accept success on HTTP errors.
-      const raw: unknown = await response.json();
+      if (!response.ok && (response.status < 400 || response.status >= 500)) {
+        void response.body?.cancel().catch(() => undefined);
+        return unavailable;
+      }
+      const raw = await readBoundedJson(response, MAX_SESSION_RESPONSE_BYTES);
       if (!response.ok) {
-        if (response.status < 400 || response.status >= 500) return unavailable;
         const error = errorSchema.safeParse(raw);
         return error.success ? error.data : unavailable;
       }
@@ -100,30 +101,58 @@ export function createRemoteSession(
       if (!result.ok) throw Error("Session unavailable");
       return snapshot(result.value);
     },
-    addItem: (productId: string, variantId: string) =>
-      change("session/cart/items", { productId, variantId }),
-    setQuantity: (productId: string, variantId: string, quantity: number) =>
-      change("session/cart/items", { productId, variantId, quantity }, "PUT"),
-    toggleWishlist: (productId: string) =>
-      change("session/wishlist", { productId }),
-    quote: (
+    async addItem(productId: string, variantId: string) {
+      if (!id.safeParse(productId).success || !id.safeParse(variantId).success)
+        return { ok: false, code: "invalid-product" } as const;
+      return change("session/cart/items", { productId, variantId });
+    },
+    async setQuantity(productId: string, variantId: string, count: number) {
+      if (!id.safeParse(productId).success || !id.safeParse(variantId).success)
+        return { ok: false, code: "invalid-product" } as const;
+      if (!quantity.safeParse(count).success)
+        return { ok: false, code: "invalid-quantity" } as const;
+      return change(
+        "session/cart/items",
+        { productId, variantId, quantity: count },
+        "PUT",
+      );
+    },
+    async toggleWishlist(productId: string) {
+      if (!id.safeParse(productId).success)
+        return { ok: false, code: "invalid-product" } as const;
+      return change("session/wishlist", { productId });
+    },
+    async quote(
       coupon = "",
       shippingAddress = "",
-    ): Promise<CommerceResult<CartQuote>> =>
-      request("session/quote", quoteSchema, { coupon, shippingAddress }),
+    ): Promise<CommerceResult<CartQuote>> {
+      const code = couponInput.safeParse(coupon);
+      const address = addressInput.safeParse(shippingAddress);
+      if (!code.success) return { ok: false, code: "invalid-coupon" };
+      if (!address.success) return { ok: false, code: "shipping-required" };
+      return request("session/quote", quoteSchema, {
+        coupon: code.data,
+        shippingAddress: address.data,
+      });
+    },
     async checkout(
       input: CheckoutRequest,
     ): Promise<CommerceResult<CheckoutOutcome>> {
       if (!reference.safeParse(input.quoteReference).success)
         return { ok: false, code: "quote-expired" };
+      const customer = customerInput.safeParse(input.customer);
+      const locale = checkoutLocale.safeParse(input.locale);
+      const address = addressInput.safeParse(input.shippingAddress ?? "");
+      const coupon = couponInput.safeParse(input.coupon ?? "");
+      if (!customer.success || !locale.success)
+        return { ok: false, code: "invalid-customer" };
+      if (!address.success) return { ok: false, code: "shipping-required" };
+      if (!coupon.success) return { ok: false, code: "invalid-coupon" };
       const body = {
-        customer: {
-          name: input.customer.name.trim(),
-          phone: normalizeMobile(input.customer.phone),
-        },
-        shippingAddress: input.shippingAddress?.trim() ?? "",
-        coupon: input.coupon?.trim() ?? "",
-        locale: input.locale,
+        customer: customer.data,
+        shippingAddress: address.data,
+        coupon: coupon.data,
+        locale: locale.data,
         quoteReference: input.quoteReference,
       };
       const serialized = JSON.stringify(body);
@@ -137,12 +166,8 @@ export function createRemoteSession(
         attempt.key,
       );
       if (!result.ok) return result;
-      if (
-        !validGatewayUrl(result.value.url) ||
-        !config.paymentOrigins.includes(new URL(result.value.url).origin)
-      )
-        return unavailable;
-      return result;
+      const url = paymentRedirect(result.value.url, config.paymentOrigins);
+      return url ? { ok: true, value: { ...result.value, url } } : unavailable;
     },
     async paymentStatus(
       paymentReference: string,

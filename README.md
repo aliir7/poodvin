@@ -1,6 +1,6 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.6.0.
+Headless commerce storefront — Gaming demo v0.7.0.
 
 ## Local development
 
@@ -31,6 +31,10 @@ Phone and OTP inputs accept Persian, Arabic and Latin digits. Checkout requires 
 
 Indexing is disabled by default. Set the build-time `POODVIN_SITE_URL` to the actual HTTPS origin and `POODVIN_ALLOW_INDEXING=1` only for an intentional public release. See [SEO configuration, tests and performance measurements](docs/quality/seo-performance.md).
 
+## Security baseline
+
+See [architecture and security audit](docs/quality/security-audit.md) for credential isolation, response limits, payment redirect validation, deployment headers and remaining production responsibilities. Static Export emits `out/_headers`; configure equivalent response headers on hosts that do not interpret this file.
+
 ## Verification
 
 Run the following checks after installing dependencies.
@@ -44,13 +48,13 @@ npm run test:e2e
 npm run build:static
 ```
 
-For the static browser suite, serve `out/` with directory indexes and set `POODVIN_STATIC=1` and `TEST_BASE_URL` to that server's URL before running `npm run test:e2e`. Run the Node suite before the static build because both builds use `.next/`.
+For the static browser suite, serve `out/` with directory indexes and set `POODVIN_STATIC=1` and `TEST_BASE_URL` to that server's URL before running `npm run test:e2e`. For local header verification, run `python3 tests/fixtures/serve-static.py 3102` and set `POODVIN_STATIC=1 TEST_SECURITY_HEADERS=1 TEST_BASE_URL=http://127.0.0.1:3102` for the browser suite. The fixture is for tests only. Run the Node suite before the static build because both builds use `.next/`.
 
 ## Deployment
 
 - Node: npm run build, then npm start.
 - Static: npm run build:static, then serve out/ with directory-index support. Dynamic product and category URLs are generated at build time. New product pages require rebuilding. Remote catalogs are built from the selected API. Price and stock are build-time snapshots in both profiles.
-- Docker (Demo): docker build -t poodvin . && docker run --rm -p 3000:3000 poodvin. For remote catalogs use BuildKit: docker build --secret id=poodvin_env,src=.env.local -t poodvin .; start with docker run --env-file .env.local --rm -p 3000:3000 poodvin.
+- Docker (non-root runtime; container execution still requires verification): docker build -t poodvin . && docker run --rm -p 3000:3000 poodvin. For remote catalogs use BuildKit: docker build --secret id=poodvin_env,src=.env.local -t poodvin .; start with docker run --env-file .env.local --rm -p 3000:3000 poodvin.
 
 ## Scope
 

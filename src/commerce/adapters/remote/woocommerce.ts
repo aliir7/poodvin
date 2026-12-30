@@ -42,7 +42,7 @@ const wooProduct = z.object({
   permalink: text,
   categories: z.array(z.object({ id: positiveId, slug: text })),
   images: z.array(z.object({ src: text })),
-  variations: z.array(positiveId),
+  variations: z.array(positiveId).max(1000),
   ...stockFields,
 });
 const wooVariant = z.object({
@@ -94,7 +94,7 @@ function mappedSlug(v: string) {
   }
 }
 export function toman(value: string, currency: "IRR" | "IRT"): number {
-  if (!/^\d+(?:\.0+)?$/.test(value)) invalid("Woo price");
+  if (value.length > 64 || !/^\d+(?:\.0+)?$/.test(value)) invalid("Woo price");
   const whole = BigInt(value.split(".")[0]);
   const unit = currency === "IRR" ? BigInt(10) : BigInt(1);
   if (
@@ -142,6 +142,7 @@ export function createWooAdapter(
     path: string,
     schema: z.ZodType<T>,
     query: Record<string, string> = {},
+    maxRows = MAX_PAGES * PAGE_SIZE,
   ): Promise<T[]> {
     const rows: T[] = [];
     let pages: number | undefined;
@@ -157,10 +158,15 @@ export function createWooAdapter(
         !Number.isSafeInteger(totalPages) ||
         (pages !== undefined && pages !== totalPages) ||
         (totalPages === 0 && data.length !== 0) ||
+        (totalPages > 0 && data.length === 0) ||
         (page < totalPages && data.length !== PAGE_SIZE)
       )
         invalid(path);
-      if (totalPages > MAX_PAGES)
+      if (
+        totalPages > MAX_PAGES ||
+        totalPages > Math.ceil(maxRows / PAGE_SIZE) ||
+        rows.length + data.length > maxRows
+      )
         throw new CommerceIntegrationError("catalog-limit", path);
       pages = totalPages;
       rows.push(...data);
@@ -200,7 +206,7 @@ export function createWooAdapter(
       let digital = p.virtual;
       if (p.type === "variable") {
         const children = (
-          await all(`products/${p.id}/variations`, wooVariant)
+          await all(`products/${p.id}/variations`, wooVariant, {}, 1000)
         ).filter((v) => v.status === "publish");
         // Mixed physical/digital products cannot be represented by this contract.
         const kinds = new Set(children.map((v) => v.virtual));

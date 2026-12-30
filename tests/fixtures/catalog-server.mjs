@@ -14,7 +14,13 @@ const item = {
   id: "fixture",
   slug: "connected-fixture",
   name,
-  description: name,
+  description:
+    process.env.FIXTURE_UNTRUSTED_CONTENT === "1"
+      ? {
+          fa: name.fa,
+          en: "Literal fixture text </script><script>window.__poodvinUnsafe = true</script>",
+        }
+      : name,
   category: category.slug,
   kind: "physical",
   image: category.image,

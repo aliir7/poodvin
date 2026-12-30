@@ -181,6 +181,32 @@ describe("WooCommerce catalog", () => {
     expect(toman("1000.000", "IRT")).toBe(1000);
     expect(() => toman("101", "IRR")).toThrow();
     expect(() => toman("1.2", "IRT")).toThrow();
+    expect(() => toman("9".repeat(10000), "IRT")).toThrow();
+  });
+  it("rejects inconsistent empty final pages and oversized variation catalogs", async () => {
+    const base = wooFetch();
+    const emptyFinal = createWooAdapter(wooConfig, async (input, init) => {
+      if (new URL(String(input)).pathname.endsWith("/products"))
+        return response([], 1);
+      return base(input, init);
+    });
+    await expect(emptyFinal.products()).rejects.toMatchObject({
+      code: "invalid-response",
+    });
+    const tooMany = createWooAdapter(wooConfig, async (input, init) => {
+      if (new URL(String(input)).pathname.endsWith("/variations"))
+        return response(
+          Array.from({ length: 100 }, (_, i) => ({
+            ...wooVariant,
+            id: 1000 + i,
+          })),
+          11,
+        );
+      return base(input, init);
+    });
+    await expect(tooMany.products()).rejects.toMatchObject({
+      code: "catalog-limit",
+    });
   });
   it("removes external purchase URLs", async () => {
     const [p] = await createWooAdapter(

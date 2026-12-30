@@ -9,17 +9,27 @@ import { reference as referenceSchema } from "@/commerce/session/schema";
 import { commerceErrorText } from "@/commerce/errors";
 
 function PaymentResultContent() {
-  const { lang, ready, capabilities, provider, paymentStatus, sessionError } =
-    useStore();
+  const {
+    lang,
+    ready,
+    capabilities,
+    provider,
+    paymentStatus,
+    sessionError,
+    revision,
+  } = useStore();
   const params = useSearchParams();
-  const candidate = referenceSchema.safeParse(params.get("reference"));
+  const references = params.getAll("reference");
+  const candidate = referenceSchema.safeParse(
+    references.length === 1 ? references[0] : undefined,
+  );
   const reference = candidate.success ? candidate.data : "";
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{
     key: string;
     result: CommerceResult<PaymentStatus>;
   }>();
-  const key = reference + ":" + attempt;
+  const key = reference + ":" + attempt + ":" + revision;
   useEffect(() => {
     if (!ready || !capabilities.checkout || provider === "demo" || !reference)
       return;
@@ -38,7 +48,7 @@ function PaymentResultContent() {
         <p>{commerceErrorText(lang, "unsupported")}</p>
       </div>
     );
-  const result = state?.key === key ? state.result : undefined;
+  const result = ready && state?.key === key ? state.result : undefined;
   const message = !reference
     ? t(lang, "شناسه پرداخت در دسترس نیست.", "Payment reference is missing.")
     : !result
