@@ -27,6 +27,6 @@
   --radius-2xl: 28px;
   --shadow-card: 0 16px 36px #02071144;
   --gutter: 32px;
-  --brand-gradient: linear-gradient(125deg, #1747bd, #155eef 58%, #3993ff);
+  --brand-gradient: linear-gradient(125deg, #1747bd, #155eef 58%, #2265cc);
   --surface-gradient: linear-gradient(146deg, #182b49, #101b30 52%, #0b1425);
 }

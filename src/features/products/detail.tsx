@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
-import { ChevronLeft, ShoppingBag, Heart } from "lucide-react";
+import { ShoppingBag, Heart } from "lucide-react";
 import type { Product } from "@/commerce/contracts";
 import { useStore } from "@/commerce/store-provider";
 import { ProductCard } from "./card";
@@ -23,17 +22,19 @@ export function Detail({ product: p }: { product: Product }) {
   const variant = p.variants.find((v) => v.id === id)!;
   return (
     <div className="container page detail-page">
-      <Link href={"/" + lang + "/shop"} className="back">
-        {t(lang, "بازگشت به فروشگاه", "Back to shop")}
-        <ChevronLeft size={16} />
-      </Link>
       <div className="detail">
         <div
           className="detail-image"
           data-kind={p.kind}
           data-edition={p.edition}
         >
-          <img src={p.image} alt={p.name[lang]} width={640} height={560} />
+          <img
+            src={p.image}
+            alt={p.name[lang]}
+            width={640}
+            height={560}
+            fetchPriority="high"
+          />
         </div>
         <div className="detail-copy">
           <span className="kind-tag static">
@@ -46,8 +47,14 @@ export function Detail({ product: p }: { product: Product }) {
           <h1>{p.name[lang]}</h1>
           <p className="muted">{p.platform}</p>
           <p>{p.description[lang]}</p>
-          <label>{t(lang, "انتخاب نسخه", "Choose edition")}</label>
-          <div className="variants">
+          <span id="edition-label">
+            {t(lang, "انتخاب نسخه", "Choose edition")}
+          </span>
+          <div
+            className="variants"
+            role="group"
+            aria-labelledby="edition-label"
+          >
             {p.variants.map((v) => (
               <button
                 key={v.id}

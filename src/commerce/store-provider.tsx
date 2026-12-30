@@ -25,9 +25,8 @@ import type {
   PaymentStatus,
 } from "./contracts";
 import { createDemoSession, quoteDemo } from "./adapters/demo-session";
-import { createRemoteSession } from "./session/remote-session";
 import type { DemoPayment } from "@/config/demo";
-import { restoreDemo, storageKey, empty } from "./demo-storage";
+import { storageKey, empty } from "./demo-state";
 import { queryProducts } from "./catalog";
 import { commerceErrorText } from "./errors";
 import { t } from "@/lib/i18n";
@@ -68,7 +67,9 @@ const notReady = { ok: false, code: "not-ready" } as const;
 const unavailable = { ok: false, code: "unavailable" } as const;
 const unsupported = { ok: false, code: "unsupported" } as const;
 type DemoSession = ReturnType<typeof createDemoSession>;
-type RemoteSession = ReturnType<typeof createRemoteSession>;
+type RemoteSession = ReturnType<
+  typeof import("./session/remote-session").createRemoteSession
+>;
 
 export function StoreProvider({
   children,
@@ -108,25 +109,40 @@ export function StoreProvider({
     setBusy(false);
     busyRef.current = false;
     if (provider === "demo") {
-      let initial = empty;
+      const initialize = (initial: CommerceSnapshot) => {
+        if (!active) return;
+        demo.current = createDemoSession(products, initial);
+        current.current = demo.current;
+        setSaved(demo.current.snapshot());
+        setReady(true);
+      };
       try {
         const raw = localStorage.getItem(storageKey);
-        if (raw) initial = restoreDemo(raw, products);
+        // The validator is only required when restoring existing demo data.
+        if (raw) {
+          void import("./demo-storage")
+            .then(({ restoreDemo }) => initialize(restoreDemo(raw, products)))
+            .catch(() => {
+              if (active) {
+                setTemporary(true);
+                initialize(empty);
+              }
+            });
+        } else initialize(empty);
       } catch {
         setTemporary(true);
+        initialize(empty);
       }
-      demo.current = createDemoSession(products, initial);
-      current.current = demo.current;
-      setSaved(demo.current.snapshot());
-      setReady(true);
     } else if (gatewayKey !== "null") {
       const config = JSON.parse(gatewayKey) as RemoteSessionConfig;
-      const engine = createRemoteSession(config);
-      remote.current = engine;
-      current.current = engine;
-      void engine
-        .snapshot()
-        .then((snapshot) => {
+      // A read-only catalog or first-use demo never downloads the gateway module.
+      void import("./session/remote-session")
+        .then(async ({ createRemoteSession }) => {
+          if (!active) return;
+          const engine = createRemoteSession(config);
+          remote.current = engine;
+          current.current = engine;
+          const snapshot = await engine.snapshot();
           if (!active) return;
           setSaved(snapshot);
           setReady(true);

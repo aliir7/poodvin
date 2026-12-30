@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ShoppingBag,
   Heart,
@@ -46,11 +46,15 @@ function Brand() {
 export function Shell({ children }: { children: ReactNode }) {
   const { lang, cart, favorite, capabilities, provider } = useStore();
   const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const path = usePathname().replace(/\/$/, "") || "/";
   useEffect(() => {
     if (!menu) return;
     function close(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenu(false);
+      if (e.key === "Escape") {
+        setMenu(false);
+        menuButton.current?.focus();
+      }
     }
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
@@ -75,7 +79,12 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               {t(lang, "خانه", "Home")}
             </Link>
-            <Link href={base + "/shop"}>{t(lang, "فروشگاه", "Shop")}</Link>
+            <Link
+              href={base + "/shop"}
+              aria-current={path === base + "/shop" ? "page" : undefined}
+            >
+              {t(lang, "فروشگاه", "Shop")}
+            </Link>
             <Link href={base + "/shop?kind=digital"}>
               {t(lang, "بازی دیجیتال", "Digital games")}
             </Link>
@@ -89,6 +98,9 @@ export function Shell({ children }: { children: ReactNode }) {
                   : path.replace("/" + lang, "/" + other)
               }
               className="language"
+              lang={other}
+              hrefLang={other}
+              aria-label={other === "en" ? "EN — English" : "FA — فارسی"}
             >
               {other.toUpperCase()}
             </Link>
@@ -128,9 +140,10 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
             <button
               className="menu-button"
+              ref={menuButton}
               aria-label={t(lang, "منو", "Menu")}
               aria-expanded={menu}
-              aria-controls="mobile-menu"
+              aria-controls={menu ? "mobile-menu" : undefined}
               onClick={() => setMenu(!menu)}
             >
               {menu ? <X /> : <Menu />}
@@ -165,7 +178,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         )}
       </header>
-      <main id="main-content">{children}</main>
+      <main id="main-content" tabIndex={-1}>
+        {children}
+      </main>
       <footer className="footer">
         <div className="footer-cut" aria-hidden="true" />
         <div className="container">

@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { commerce, storefrontSession } from "@/commerce";
 import { t } from "@/lib/i18n";
@@ -49,3 +50,5 @@ export default async function Page({
     </div>
   );
 }
+
+export const generateMetadata = publicMetadata("help");

@@ -1,6 +1,6 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.5.0.
+Headless commerce storefront — Gaming demo v0.6.0.
 
 ## Local development
 
@@ -27,6 +27,10 @@ Add physical and digital products to cart. Apply coupon POOD10. Enter sample che
 
 Phone and OTP inputs accept Persian, Arabic and Latin digits. Checkout requires a sample shipping address only for physical items. A failed test payment leaves the cart intact. Demo orders are shared within the current browser profile. With storage blocked, data resets on page reload.
 
+## SEO and preview safety
+
+Indexing is disabled by default. Set the build-time `POODVIN_SITE_URL` to the actual HTTPS origin and `POODVIN_ALLOW_INDEXING=1` only for an intentional public release. See [SEO configuration, tests and performance measurements](docs/quality/seo-performance.md).
+
 ## Verification
 
 Run the following checks after installing dependencies.
@@ -40,7 +44,7 @@ npm run test:e2e
 npm run build:static
 ```
 
-For the static browser suite, serve `out/` with directory indexes and set `TEST_BASE_URL` to that server's URL before running `npm run test:e2e`. Run the Node suite before the static build because both builds use `.next/`.
+For the static browser suite, serve `out/` with directory indexes and set `POODVIN_STATIC=1` and `TEST_BASE_URL` to that server's URL before running `npm run test:e2e`. Run the Node suite before the static build because both builds use `.next/`.
 
 ## Deployment
 

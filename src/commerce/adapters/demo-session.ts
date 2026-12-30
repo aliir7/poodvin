@@ -9,7 +9,7 @@ import type {
   Product,
 } from "../contracts";
 import { isCouponValid, totals } from "./demo-pricing";
-import { empty } from "../demo-storage";
+import { empty } from "../demo-state";
 import { normalizeDigits, normalizeMobile, validMobile } from "../../lib/input";
 import { DEMO_OTP, type DemoPayment } from "../../config/demo";
 

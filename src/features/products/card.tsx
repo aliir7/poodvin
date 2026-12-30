@@ -4,7 +4,14 @@ import { Heart, Plus } from "lucide-react";
 import type { Product } from "@/commerce/contracts";
 import { money, t } from "@/lib/i18n";
 import { useStore } from "@/commerce/store-provider";
-export function ProductCard({ product: p }: { product: Product }) {
+export function ProductCard({
+  product: p,
+  headingLevel = 3,
+}: {
+  product: Product;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const { lang, toggle, favorite, add, ready, capabilities, busy, provider } =
     useStore();
   return (
@@ -13,10 +20,15 @@ export function ProductCard({ product: p }: { product: Product }) {
       data-kind={p.kind}
       data-edition={p.edition}
     >
-      <Link className="product-visual" href={"/" + lang + "/product/" + p.slug}>
+      <Link
+        className="product-visual"
+        href={"/" + lang + "/product/" + p.slug}
+        prefetch={false}
+      >
         <img
           src={p.image}
           alt={p.name[lang]}
+          decoding="async"
           loading="lazy"
           width={360}
           height={300}
@@ -46,8 +58,8 @@ export function ProductCard({ product: p }: { product: Product }) {
       )}
       <div className="product-info">
         <small dir="ltr">{p.platform}</small>
-        <Link href={"/" + lang + "/product/" + p.slug}>
-          <h3>{p.name[lang]}</h3>
+        <Link href={"/" + lang + "/product/" + p.slug} prefetch={false}>
+          <Heading>{p.name[lang]}</Heading>
         </Link>
         <div className="price-row">
           <strong>{money(lang, p.price)}</strong>

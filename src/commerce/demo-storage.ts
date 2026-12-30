@@ -16,8 +16,8 @@ const order = z.object({
   codes: z.array(z.object({ name: z.string(), code: z.string() })),
 });
 export type Saved = CommerceSnapshot;
-export const empty: Saved = { cart: [], favorite: [], orders: [], phone: "" };
-export const storageKey = "poodvin-demo-v1";
+import { empty } from "./demo-state";
+export { empty, storageKey } from "./demo-state";
 export function restoreDemo(raw: string, products: Product[]): Saved {
   let data: unknown;
   try {

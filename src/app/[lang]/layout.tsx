@@ -1,3 +1,4 @@
+import { seoSettings } from "@/lib/seo/site";
 import "@fontsource-variable/space-grotesk";
 import "../globals.css";
 import { notFound } from "next/navigation";
@@ -6,23 +7,9 @@ import type { Locale } from "@/commerce/contracts";
 import { StoreProvider } from "@/commerce/store-provider";
 import { Shell } from "@/components/layout/shell";
 import { commerce, storefrontSession } from "@/commerce";
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ lang: string }>;
-}) {
-  const { lang } = await params;
-  return {
-    title: {
-      default:
-        lang === "fa" ? "پودوین | فروشگاه گیمینگ" : "Poodvin | Gaming Store",
-      template: "%s | Poodvin",
-    },
-    description:
-      lang === "fa"
-        ? "فروشگاه تجهیزات و بازی‌های دیجیتال پودوین"
-        : "Poodvin gaming gear and digital games storefront",
-  };
+export function generateMetadata() {
+  const { indexable } = seoSettings();
+  return { robots: { index: indexable, follow: true } };
 }
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

@@ -90,6 +90,7 @@ export function LoginPage() {
                     autoComplete="tel-national"
                     maxLength={11}
                     aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "login-error" : undefined}
                     placeholder="09120000000"
                     value={mobile}
                     onChange={(e) => setMobile(normalizeDigits(e.target.value))}
@@ -105,6 +106,7 @@ export function LoginPage() {
                     autoFocus
                     autoComplete="one-time-code"
                     aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "login-error" : undefined}
                     className="otp-input"
                     maxLength={6}
                     value={code}
@@ -117,7 +119,11 @@ export function LoginPage() {
                   {mobile}
                 </p>
               )}
-              {error && <p role="alert">{error}</p>}
+              {error && (
+                <p id="login-error" role="alert">
+                  {error}
+                </p>
+              )}
               <button className="button" disabled={!ready}>
                 {sent
                   ? t(lang, "تأیید کد", "Verify code")

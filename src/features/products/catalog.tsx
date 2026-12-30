@@ -8,16 +8,27 @@ import { ProductCard } from "./card";
 import { Empty } from "@/components/ui/empty";
 import { t } from "@/lib/i18n";
 
-export function Catalog({ category }: { category?: Category }) {
+type CatalogProps = { category?: Category; search?: boolean };
+export function Catalog(props: CatalogProps) {
+  // Render the unfiltered catalog in the static HTML. Only the URL-aware
+  // boundary needs hydration; search/filter state is still browser-owned.
   return (
-    <Suspense fallback={<div className="container page">…</div>}>
-      <CatalogContent category={category} />
+    <Suspense fallback={<CatalogContent {...props} queryString="" />}>
+      <UrlCatalog {...props} />
     </Suspense>
   );
 }
-function CatalogContent({ category }: { category?: Category }) {
-  const { products, lang, listProducts } = useStore();
+function UrlCatalog(props: CatalogProps) {
   const params = useSearchParams();
+  return <CatalogContent {...props} queryString={params.toString()} />;
+}
+function CatalogContent({
+  category,
+  search,
+  queryString,
+}: CatalogProps & { queryString: string }) {
+  const { products, lang, listProducts } = useStore();
+  const params = new URLSearchParams(queryString);
   const queryText = params.get("q") ?? "";
   const [q, setQ] = useState(queryText);
   // Keep the text input synchronous while App Router catches up with history changes.
@@ -59,7 +70,12 @@ function CatalogContent({ category }: { category?: Category }) {
   return (
     <div className="container page catalog-page">
       <header className="page-heading">
-        <h1>{category?.name[lang] ?? t(lang, "فروشگاه", "Shop")}</h1>
+        <h1>
+          {category?.name[lang] ??
+            (search
+              ? t(lang, "جستجوی محصولات", "Search products")
+              : t(lang, "فروشگاه", "Shop"))}
+        </h1>
       </header>
       <div
         className="filters"
@@ -138,7 +154,7 @@ function CatalogContent({ category }: { category?: Category }) {
       {filtered.length ? (
         <div className="product-grid catalog-grid">
           {filtered.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} headingLevel={2} />
           ))}
         </div>
       ) : (

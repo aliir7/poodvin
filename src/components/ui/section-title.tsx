@@ -20,7 +20,10 @@ export function SectionTitle({
         {t(lang, fa, en)}
       </h2>
       {href && (
-        <Link href={"/" + lang + href}>
+        <Link
+          href={"/" + lang + href}
+          aria-label={t(lang, "مشاهده همه " + fa, "View all " + en)}
+        >
           {t(lang, "مشاهده همه", "View all")}
           <ArrowUpRight size={17} />
         </Link>

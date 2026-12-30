@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { commerce } from "@/commerce";
@@ -54,6 +55,8 @@ export default async function Home({
             <div className="hero-frame" aria-hidden="true" />
             <img
               src="/images/hero.webp"
+              srcSet="/images/hero-mobile.webp 640w, /images/hero.webp 1250w"
+              sizes="(max-width: 700px) 100vw, (max-width: 1100px) 60vw, 680px"
               alt={t(
                 lang,
                 "دسته بازی با نور آبی",
@@ -75,8 +78,16 @@ export default async function Home({
               className="category-card"
               key={c.slug}
               href={base + "/category/" + c.slug}
+              prefetch={false}
             >
-              <img src={c.image} alt="" width={300} height={220} />
+              <img
+                src={c.image}
+                alt=""
+                width={300}
+                height={220}
+                loading="lazy"
+                decoding="async"
+              />
               <div>
                 <span>{c.name[lang]}</span>
                 <ArrowUpRight size={19} />
@@ -143,3 +154,5 @@ export default async function Home({
     </>
   );
 }
+
+export const generateMetadata = publicMetadata("");

@@ -1,10 +1,14 @@
+import { pageMetadata } from "@/lib/seo/metadata";
+import { publicText } from "@/lib/seo/site";
 import type { Metadata } from "next";
 import "@fontsource-variable/space-grotesk";
 import "../globals.css";
-export const metadata: Metadata = {
-  title: { default: "پودوین | Poodvin Gaming", template: "%s | Poodvin" },
-  description: "فروشگاه تجهیزات و بازی‌های دیجیتال پودوین",
-};
+export function generateMetadata(): Metadata {
+  const info = publicText[""];
+  return pageMetadata("fa", "", info.title.fa, info.description.fa, {
+    branded: true,
+  });
+}
 export default function RootLayout({
   children,
 }: {
