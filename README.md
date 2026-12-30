@@ -1,6 +1,8 @@
 # Poodvin | پودوین
 
-Headless commerce storefront — Gaming demo v0.7.0.
+Headless commerce storefront — Gaming demo v0.8.0.
+
+See the [installation, deployment and customization guide](docs/guides/getting-started.md) for a complete handoff.
 
 ## Local development
 
