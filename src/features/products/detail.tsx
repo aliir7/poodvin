@@ -20,6 +20,9 @@ export function Detail({ product: p }: { product: Product }) {
   } = useStore();
   const [id, setId] = useState(p.variants[0].id);
   const variant = p.variants.find((v) => v.id === id)!;
+  const related = products
+    .filter((x) => x.id !== p.id && x.kind === p.kind)
+    .slice(0, 4);
   return (
     <div className="container page detail-page">
       <div className="detail">
@@ -117,17 +120,18 @@ export function Detail({ product: p }: { product: Product }) {
           </div>
         </div>
       </div>
-      <h2 className="related-title">
-        {t(lang, "محصولات مرتبط", "Related products")}
-      </h2>
-      <div className="product-grid">
-        {products
-          .filter((x) => x.id !== p.id && x.kind === p.kind)
-          .slice(0, 4)
-          .map((x) => (
-            <ProductCard key={x.id} product={x} />
-          ))}
-      </div>
+      {related.length > 0 && (
+        <>
+          <h2 className="related-title">
+            {t(lang, "محصولات مرتبط", "Related products")}
+          </h2>
+          <div className="product-grid">
+            {related.map((x) => (
+              <ProductCard key={x.id} product={x} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

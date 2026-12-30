@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Smartphone, ShieldCheck } from "lucide-react";
 import { normalizeDigits, validMobile } from "@/lib/input";
@@ -14,6 +14,14 @@ export function LoginPage() {
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moved.current) inputRef.current?.focus();
+  }, [sent]);
+  useEffect(() => {
+    if (error) inputRef.current?.focus();
+  }, [error]);
   if (!capabilities.otpDemo)
     return (
       <div className="container page">
@@ -72,6 +80,7 @@ export function LoginPage() {
                     return;
                   }
                   setMobile(requested.value.phone);
+                  moved.current = true;
                   setSent(true);
                 } else {
                   const verified = login(mobile, code);
@@ -84,6 +93,7 @@ export function LoginPage() {
                 <label>
                   {t(lang, "شماره موبایل نمونه", "Sample mobile")}
                   <input
+                    ref={inputRef}
                     dir="ltr"
                     type="tel"
                     inputMode="tel"
@@ -93,24 +103,30 @@ export function LoginPage() {
                     aria-describedby={error ? "login-error" : undefined}
                     placeholder="09120000000"
                     value={mobile}
-                    onChange={(e) => setMobile(normalizeDigits(e.target.value))}
+                    onChange={(e) => {
+                      setError("");
+                      setMobile(normalizeDigits(e.target.value));
+                    }}
                   />
                 </label>
               ) : (
                 <label>
                   {t(lang, "کد آزمایشی: " + DEMO_OTP, "Demo code: " + DEMO_OTP)}
                   <input
+                    ref={inputRef}
                     dir="ltr"
                     inputMode="numeric"
                     key="otp"
-                    autoFocus
                     autoComplete="one-time-code"
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? "login-error" : undefined}
                     className="otp-input"
                     maxLength={6}
                     value={code}
-                    onChange={(e) => setCode(normalizeDigits(e.target.value))}
+                    onChange={(e) => {
+                      setError("");
+                      setCode(normalizeDigits(e.target.value));
+                    }}
                   />
                 </label>
               )}
@@ -135,6 +151,7 @@ export function LoginPage() {
                   className="secondary-button"
                   onClick={() => {
                     setError("");
+                    moved.current = true;
                     setSent(false);
                     setCode("");
                   }}

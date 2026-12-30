@@ -175,10 +175,14 @@ export function CheckoutPage() {
               <input
                 readOnly={busy || uncertain}
                 maxLength={200}
+                aria-invalid={!!errors.name}
+                aria-describedby={
+                  errors.name ? "checkout-name-error" : undefined
+                }
                 {...register("name", { validate: (v) => v.trim().length >= 2 })}
               />
               {errors.name && (
-                <small role="alert">
+                <small id="checkout-name-error" role="alert">
                   {t(
                     lang,
                     "نام را با حداقل دو حرف وارد کنید",
@@ -200,10 +204,13 @@ export function CheckoutPage() {
                 maxLength={20}
                 placeholder="09120000000"
                 aria-invalid={!!errors.phone}
+                aria-describedby={
+                  errors.phone ? "checkout-phone-error" : undefined
+                }
                 {...register("phone", { validate: validMobile })}
               />
               {errors.phone && (
-                <small role="alert">
+                <small id="checkout-phone-error" role="alert">
                   {t(
                     lang,
                     "شماره موبایل را با ۰۹ و ۱۱ رقم وارد کنید.",
@@ -223,12 +230,15 @@ export function CheckoutPage() {
                   readOnly={busy || uncertain}
                   maxLength={1000}
                   aria-invalid={!!errors.address}
+                  aria-describedby={
+                    errors.address ? "checkout-address-error" : undefined
+                  }
                   {...register("address", {
                     validate: (v) => v.trim().length >= 5,
                   })}
                 />
                 {errors.address && (
-                  <small role="alert">
+                  <small id="checkout-address-error" role="alert">
                     {t(
                       lang,
                       "نشانی را با حداقل پنج حرف وارد کنید.",
@@ -248,6 +258,9 @@ export function CheckoutPage() {
                 <input
                   dir="ltr"
                   aria-invalid={badCoupon}
+                  aria-describedby={
+                    badCoupon ? "checkout-coupon-error" : undefined
+                  }
                   readOnly={busy || uncertain}
                   maxLength={100}
                   value={coupon}
@@ -257,7 +270,7 @@ export function CheckoutPage() {
                   }}
                 />
                 {badCoupon ? (
-                  <small role="alert">
+                  <small id="checkout-coupon-error" role="alert">
                     {t(
                       lang,
                       "کد معتبر نیست. آن را اصلاح یا حذف کنید.",

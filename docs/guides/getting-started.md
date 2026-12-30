@@ -1,10 +1,10 @@
-# Getting started and delivery — v0.8.0
+# Getting started and delivery — v0.9.0
 
 ## Quick start
 
 Requirements: Node.js 24 and npm, plus network access to the configured npm registry.
 
-````sh
+```sh
 npm ci
 cp .env.example .env.local
 npm run dev
@@ -35,7 +35,7 @@ The REST adapter requires the documented Poodvin v1 contract; it does not automa
 
 ### Node
 
-````sh
+```sh
 npm ci
 npm run build
 npm start
@@ -45,14 +45,14 @@ Use a consistent environment at build and start. Configure HTTPS and production 
 
 ### Docker
 
-````sh
+```sh
 docker build -t poodvin .
 docker run --rm -p 3000:3000 poodvin
 ```
 
 For a connected catalog, use BuildKit's build secret and provide runtime environment separately:
 
-````sh
+```sh
 docker build --secret id=poodvin_env,src=.env.local -t poodvin .
 docker run --env-file .env.local --rm -p 3000:3000 poodvin
 ```
@@ -61,7 +61,7 @@ The image configuration runs as a non-root user. Container execution has not yet
 
 ### Static Export
 
-````sh
+```sh
 npm ci
 npm run build:static
 ```

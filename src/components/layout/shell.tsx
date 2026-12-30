@@ -61,6 +61,23 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [menu]);
   const base = "/" + lang;
   const other = lang === "fa" ? "en" : "fa";
+  const cartCount = cart.reduce((n, line) => n + line.quantity, 0);
+  const badgeCount = (count: number) => (count > 99 ? "99+" : String(count));
+  const countLabel = (label: string, count: number) =>
+    count
+      ? label +
+        " · " +
+        badgeCount(count) +
+        (count > 99 ? " (" + count + ")" : "")
+      : label;
+  const isShop =
+    path === base + "/shop" ||
+    path.startsWith(base + "/category/") ||
+    path.startsWith(base + "/product/");
+  const isAccount =
+    path === base + "/account" ||
+    path === base + "/login" ||
+    path === base + "/orders";
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -81,14 +98,19 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             <Link
               href={base + "/shop"}
-              aria-current={path === base + "/shop" ? "page" : undefined}
+              aria-current={isShop ? "page" : undefined}
             >
               {t(lang, "فروشگاه", "Shop")}
             </Link>
             <Link href={base + "/shop?kind=digital"}>
               {t(lang, "بازی دیجیتال", "Digital games")}
             </Link>
-            <Link href={base + "/about"}>{t(lang, "درباره ما", "About")}</Link>
+            <Link
+              href={base + "/about"}
+              aria-current={path === base + "/about" ? "page" : undefined}
+            >
+              {t(lang, "درباره ما", "About")}
+            </Link>
           </nav>
           <div className="header-actions">
             <Link
@@ -105,6 +127,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {other.toUpperCase()}
             </Link>
             <Link
+              className="header-search"
               aria-label={t(lang, "جستجو", "Search")}
               href={base + "/search"}
             >
@@ -112,15 +135,20 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             {capabilities.wishlist && (
               <Link
-                aria-label={t(lang, "علاقه‌مندی", "Wishlist")}
+                className="header-wishlist"
+                aria-label={countLabel(
+                  t(lang, "علاقه‌مندی", "Wishlist"),
+                  favorite.length,
+                )}
                 href={base + "/wishlist"}
               >
                 <Heart size={20} />
-                {favorite.length > 0 && <b>{favorite.length}</b>}
+                {favorite.length > 0 && <b>{badgeCount(favorite.length)}</b>}
               </Link>
             )}
             {capabilities.otpDemo && (
               <Link
+                className="header-account"
                 aria-label={t(lang, "حساب کاربری", "Account")}
                 href={base + "/account"}
               >
@@ -129,13 +157,11 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
             {capabilities.cart && (
               <Link
-                aria-label={t(lang, "سبد خرید", "Cart")}
+                aria-label={countLabel(t(lang, "سبد خرید", "Cart"), cartCount)}
                 href={base + "/cart"}
               >
                 <ShoppingBag size={20} />
-                {cart.length > 0 && (
-                  <b>{cart.reduce((n, l) => n + l.quantity, 0)}</b>
-                )}
+                {cartCount > 0 && <b>{badgeCount(cartCount)}</b>}
               </Link>
             )}
             <button
@@ -178,7 +204,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         )}
       </header>
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} data-provider={provider}>
         {children}
       </main>
       <footer className="footer">
@@ -268,15 +294,23 @@ export function Shell({ children }: { children: ReactNode }) {
                 aria-current={
                   path === base + String(p) ||
                   (path === "/" && !p) ||
-                  (p === "/shop" &&
-                    (path.startsWith(base + "/product/") ||
-                      path.startsWith(base + "/category/")))
+                  (p === "/shop" && isShop) ||
+                  (p === "/account" && isAccount) ||
+                  (p === "/cart" && path === base + "/checkout")
                     ? "page"
                     : undefined
                 }
               >
-                <I size={21} />
-                {t(lang, String(fa), String(en))}
+                <span className="bottom-nav-icon">
+                  <I size={21} aria-hidden="true" />
+                  {p === "/cart" && cartCount > 0 && (
+                    <b>{badgeCount(cartCount)}</b>
+                  )}
+                  {p === "/cart" && cartCount > 99 && (
+                    <span className="sr-only"> ({cartCount})</span>
+                  )}
+                </span>{" "}
+                <span>{t(lang, String(fa), String(en))}</span>
               </Link>
             );
           })}
