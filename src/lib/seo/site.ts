@@ -46,7 +46,7 @@ export function localizedUrls(route: string) {
     en: absolutePath(localPath("en", route)),
   };
 }
-export const publicPages = ["", "shop", "about", "contact", "help"] as const;
+export const publicPages = ["", "shop", "about", "contact", "help", "terms"] as const;
 export type PublicPage = (typeof publicPages)[number];
 export type PageText = { title: Localized; description: Localized };
 
@@ -83,11 +83,15 @@ export const publicText: Record<PublicPage, PageText> = {
     },
   },
   help: {
-    title: { fa: "راهنمای خرید", en: "Shopping guide" },
+    title: { fa: "سوالات متداول و راهنمای خرید", en: "FAQ and shopping guide" },
     description: {
       fa: "راهنمای انتخاب محصول، سبد خرید، پرداخت و پیگیری سفارش در پودوین.",
       en: "Learn how to select products, use the cart and check order and payment information.",
     },
+  },
+  terms: {
+    title: { fa: "قوانین و مقررات", en: "Terms and conditions" },
+    description: { fa: "شرایط استفاده نمونه، سفارش، پرداخت، ارسال و حریم خصوصی پودوین.", en: "Sample storefront terms covering orders, payment, shipping and privacy." },
   },
 };
 export const privateText: Record<string, Localized> = {

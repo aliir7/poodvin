@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
-import { normalizeDigits, validMobile } from "@/lib/input";
+import { validMobile } from "@/lib/input";
 import type { CommerceErrorCode, Order } from "@/commerce/contracts";
 import type { DemoPayment } from "@/config/demo";
 import { commerceErrorText } from "@/commerce/errors";
@@ -12,6 +12,8 @@ import { Empty } from "@/components/ui/empty";
 import { t } from "@/lib/i18n";
 import { useQuote } from "@/commerce/use-quote";
 import { Summary } from "@/features/cart/summary";
+import { useDemoProfile } from "@/features/account/use-demo-profile";
+import { CouponField } from "@/features/cart/coupon";
 
 export function CheckoutPage() {
   const {
@@ -25,14 +27,16 @@ export function CheckoutPage() {
     busy,
     sessionError,
     products,
+    coupon,
   } = useStore();
   const [result, setResult] = useState<Order>();
   const [redirect, setRedirect] = useState<string>();
   const isDemo = provider === "demo";
+  const { profile, ready: profileReady } = useDemoProfile(phone, isDemo);
   const [error, setError] = useState<CommerceErrorCode | null>(null);
   const uncertain = provider !== "demo" && error === "unavailable";
 
-  const [coupon, setCoupon] = useState("");
+  const [couponDirty, setCouponDirty] = useState(false);
   const [mode, setMode] = useState<DemoPayment>("success");
   const {
     register,
@@ -48,7 +52,7 @@ export function CheckoutPage() {
   }, [phone, setValue]);
   const address = useWatch({ control, name: "address" }) ?? "";
   const quoteState = useQuote(
-    coupon.trim(),
+    capabilities.coupon ? coupon.trim() : "",
     !isDemo && address.trim().length >= 5 ? address.trim() : "",
     capabilities.checkout && cart.length > 0,
   );
@@ -65,6 +69,7 @@ export function CheckoutPage() {
     !busy &&
     quoted?.ok &&
     !badCoupon &&
+    !couponDirty &&
     (isDemo || quoted.value.checkoutReady) &&
     !redirect
   );
@@ -79,7 +84,7 @@ export function CheckoutPage() {
       {
         customer: { name: data.name, phone: data.phone },
         shippingAddress: shipping ? data.address.trim() : undefined,
-        coupon: coupon.trim(),
+        coupon: capabilities.coupon ? coupon.trim() : "",
         quoteReference: quoted.value.reference,
       },
       mode,
@@ -219,6 +224,17 @@ export function CheckoutPage() {
                 </small>
               )}
             </label>
+            {shipping && isDemo && profileReady && profile.addresses.length > 0 && (
+              <label>{t(lang, "انتخاب آدرس نمونه ذخیره‌شده", "Select saved sample address")}
+                <select defaultValue="" disabled={busy || uncertain} onChange={(e) => {
+                  const selected = profile.addresses.find((a) => a.id === e.target.value);
+                  if (selected) setValue("address", selected.address, { shouldValidate: true });
+                }}>
+                  <option value="">{t(lang, "ورود دستی نشانی", "Enter address manually")}</option>
+                  {profile.addresses.map((a) => <option key={a.id} value={a.id}>{a.label}{a.id === profile.primaryAddress ? t(lang, " (پیش‌فرض)", " (default)") : ""}</option>)}
+                </select>
+              </label>
+            )}
             {shipping && (
               <label>
                 {t(
@@ -249,47 +265,8 @@ export function CheckoutPage() {
               </label>
             )}
             {capabilities.coupon && (
-              <label>
-                {t(
-                  lang,
-                  isDemo ? "کد تخفیف (POOD10)" : "کد تخفیف",
-                  isDemo ? "Coupon (POOD10)" : "Coupon",
-                )}
-                <input
-                  dir="ltr"
-                  aria-invalid={badCoupon}
-                  aria-describedby={
-                    badCoupon ? "checkout-coupon-error" : undefined
-                  }
-                  readOnly={busy || uncertain}
-                  maxLength={100}
-                  value={coupon}
-                  onChange={(e) => {
-                    setError(null);
-                    setCoupon(normalizeDigits(e.target.value));
-                  }}
-                />
-                {badCoupon ? (
-                  <small id="checkout-coupon-error" role="alert">
-                    {t(
-                      lang,
-                      "کد معتبر نیست. آن را اصلاح یا حذف کنید.",
-                      "Invalid coupon. Correct or remove it.",
-                    )}
-                  </small>
-                ) : (
-                  quoted?.ok &&
-                  quoted.value.couponStatus === "applied" && (
-                    <small className="stock" role="status">
-                      {t(
-                        lang,
-                        isDemo ? "۱۰٪ تخفیف اعمال شد" : "تخفیف اعمال شد",
-                        isDemo ? "10% discount applied" : "Discount applied",
-                      )}
-                    </small>
-                  )
-                )}
-              </label>
+              <CouponField quoteState={quoteState} disabled={busy || uncertain}
+                onDirtyChange={setCouponDirty} onApply={() => setError(null)} />
             )}
             {isDemo && (
               <label>

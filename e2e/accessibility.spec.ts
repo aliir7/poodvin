@@ -9,16 +9,15 @@ test("skip link and mobile menu keyboard navigation", async ({ page }) => {
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
-  const menu = page.getByRole("button", { name: "Menu" });
+  const menu = page.locator(".menu-button");
   await menu.focus();
   await page.keyboard.press("Enter");
   await expect(menu).toHaveAttribute("aria-expanded", "true");
+  const dialog = page.getByRole("dialog", { name: "Main menu" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button",{name:"Close menu"})).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(
-    page
-      .getByRole("navigation", { name: "Main menu" })
-      .getByRole("link", { name: "Home" }),
-  ).toBeFocused();
+  await expect(dialog.getByRole("textbox",{name:"Search store"})).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(menu).toHaveAttribute("aria-expanded", "false");

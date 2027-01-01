@@ -4,6 +4,7 @@ for (const lang of ["fa", "en"] as const) {
   test(`${lang} storefront fits narrow, tablet and desktop layouts`, async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -14,6 +15,11 @@ for (const lang of ["fa", "en"] as const) {
         "login/",
         "cart/",
         "checkout/",
+        "account/",
+        "about/",
+        "contact/",
+        "help/",
+        "terms/",
       ]) {
         await page.goto(`/${lang}/${route}`);
         await page.evaluate(() => document.fonts.ready);

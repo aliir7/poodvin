@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 — Customer experience and UI/UX polish (2027-01-02)
+
+- Expanded demo account, profile, addresses, orders and digital delivery, offers and support navigation.
+- Shared coupon application/removal and accessible commerce notifications.
+- Redesigned demo OTP and mobile drawer; bilingual About, Contact, FAQ and Terms.
+- Branded 404 and production offline fallback; service worker caches only public, standalone offline documents.
+- Both Node and Static Export profiles retained. No added dependencies or live authentication, SMS, payment or contact delivery.
+- Typecheck, unit tests and production build checks; see the v1.0.1 QA checklist for browser verification status.
+
 ## 1.0.0 — Gaming demo handoff (2026-12-30)
 
 First complete Gaming demo milestone for local acceptance testing.

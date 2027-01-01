@@ -4,6 +4,7 @@ import { securityHeaders } from "./scripts/security-headers.mjs";
 const isStatic = process.env.POODVIN_STATIC === "1";
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: { globalNotFound: true },
   ...(isStatic
     ? { output: "export", trailingSlash: true }
     : process.env.NODE_ENV === "development"

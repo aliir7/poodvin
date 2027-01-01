@@ -20,6 +20,7 @@ test("catalog and metadata are available without client JavaScript", async ({
       "about",
       "contact",
       "help",
+      "terms",
     ]) {
       const response = await page.goto(
         "/" + lang + "/" + (route ? route + "/" : ""),
@@ -122,7 +123,7 @@ test("robots and sitemap contain only canonical public pages", async ({
   if (enabled && origin) {
     expect(await robots.text()).toContain(origin + "/sitemap.xml");
     const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((x) => x[1]);
-    expect(locations).toHaveLength(36);
+    expect(locations).toHaveLength(38);
     expect(new Set(locations).size).toBe(locations.length);
     expect(locations).toContain(canonical("fa", "product/axis-console"));
     expect(locations).toContain(canonical("en", "category/consoles"));

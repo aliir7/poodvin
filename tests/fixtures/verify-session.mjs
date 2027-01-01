@@ -106,8 +106,10 @@ try {
   await page.getByLabel("Mobile number").fill("۰۹۱۲۰۰۰۰۰۰۰");
   await page.getByLabel("Shipping address").fill("Fixture address");
   await page.getByLabel("Coupon").fill("INVALID");
+  await page.getByRole("button",{name:"Apply code"}).click();
   await page.getByText("Invalid coupon. Correct or remove it.").waitFor();
   await page.getByLabel("Coupon").fill("RETRY5");
+  await page.getByRole("button",{name:"Apply code"}).click();
   await page.getByText("Discount applied", { exact: true }).waitFor();
   await page.getByText("86,000", { exact: false }).first().waitFor();
   assert.equal(await page.getByLabel("Test gateway result").count(), 0);

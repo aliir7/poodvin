@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ShoppingBag,
   Heart,
@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/commerce/store-provider";
+import { MobileMenu } from "./mobile-menu";
+import { OfflineGuard } from "@/features/offline/guard";
 function Brand() {
   const { lang } = useStore();
   return (
@@ -48,17 +50,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const path = usePathname().replace(/\/$/, "") || "/";
-  useEffect(() => {
-    if (!menu) return;
-    function close(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setMenu(false);
-        menuButton.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [menu]);
+  const closeMenu = useCallback(() => setMenu(false), []);
+  useEffect(() => { setMenu(false); }, [path]);
   const base = "/" + lang;
   const other = lang === "fa" ? "en" : "fa";
   const cartCount = cart.reduce((n, line) => n + line.quantity, 0);
@@ -80,6 +73,7 @@ export function Shell({ children }: { children: ReactNode }) {
     path === base + "/orders";
   return (
     <>
+      <OfflineGuard lang={lang}/>
       <a className="skip-link" href="#main-content">
         {t(lang, "رفتن به محتوای اصلی", "Skip to content")}
       </a>
@@ -176,33 +170,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        {menu && (
-          <nav
-            id="mobile-menu"
-            aria-label={t(lang, "منوی اصلی", "Main menu")}
-            className="mobile-menu"
-            onClick={() => setMenu(false)}
-          >
-            {[
-              ["", "خانه", "Home"],
-              ["/shop", "فروشگاه", "Shop"],
-              ["/shop?kind=digital", "بازی دیجیتال", "Digital games"],
-              ["/about", "درباره ما", "About"],
-              ["/wishlist", "علاقه‌مندی", "Wishlist"],
-              ["/account", "حساب", "Account"],
-            ]
-              .filter(
-                ([p]) =>
-                  (p !== "/wishlist" || capabilities.wishlist) &&
-                  (p !== "/account" || capabilities.otpDemo),
-              )
-              .map(([p, fa, en]) => (
-                <Link key={p} href={base + p}>
-                  {t(lang, fa, en)}
-                </Link>
-              ))}
-          </nav>
-        )}
+        {menu && <MobileMenu path={path} onClose={closeMenu} brand={<Brand/>} trigger={menuButton}/>}
       </header>
       <main id="main-content" tabIndex={-1} data-provider={provider}>
         {children}
@@ -258,8 +226,9 @@ export function Shell({ children }: { children: ReactNode }) {
                   {t(lang, "تماس", "Contact")}
                 </Link>
                 <Link href={base + "/help"}>
-                  {t(lang, "راهنمای خرید", "Help")}
+                  {t(lang, "سوالات متداول", "FAQ")}
                 </Link>
+                <Link href={base + "/terms"}>{t(lang, "قوانین و مقررات", "Terms & conditions")}</Link>
               </div>
             </div>
           </div>
