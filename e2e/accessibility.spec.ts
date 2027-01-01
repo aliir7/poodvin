@@ -32,3 +32,31 @@ test("OTP validation exposes errors to the focused input", async ({ page }) => {
   await expect(mobile).toHaveAttribute("aria-describedby", "login-error");
   await expect(page.locator("#login-error")).toBeVisible();
 });
+
+test("minimal mobile drawer stays usable at narrow widths in both directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const lang of ["fa", "en"] as const) {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(`/${lang}/shop/`);
+      const trigger = page.locator(".menu-button");
+      await trigger.click();
+      const dialog = page.locator("#mobile-menu");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(".drawer-categories img")).toHaveCount(0);
+      await expect(dialog.locator(".drawer-links a[aria-current=page]")).toHaveAttribute("href", `/${lang}/shop`);
+      await expect(dialog.locator(".drawer-categories a")).toHaveCount(3);
+      await expect(dialog.locator(".drawer-support a")).toHaveCount(4);
+      const dims = await dialog.evaluate((el) => ({
+        width: el.clientWidth,
+        scroll: el.scrollWidth,
+        rect: el.getBoundingClientRect().toJSON(),
+      }));
+      expect(dims.scroll).toBeLessThanOrEqual(dims.width + 1);
+      expect(dims.rect.width).toBeLessThanOrEqual(width);
+      expect(lang === "fa" ? Math.abs(dims.rect.right - width) : Math.abs(dims.rect.left)).toBeLessThanOrEqual(1);
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+    }
+  }
+});
