@@ -1,12 +1,4 @@
-import Link from "next/link";
-export default function NotFound() {
-  return (
-    <div className="container page">
-      <h1>404</h1>
-      <p>صفحه پیدا نشد · Page not found</p>
-      <Link className="button" href="/fa/">
-        پودوین
-      </Link>
-    </div>
-  );
-}
+"use client";
+import { MissingPage } from "@/features/offline/missing";
+import { useStore } from "@/commerce/store-provider";
+export default function NotFound() { const {lang}=useStore(); return <MissingPage initialLang={lang}/>; }

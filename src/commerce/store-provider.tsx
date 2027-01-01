@@ -30,6 +30,8 @@ import { storageKey, empty } from "./demo-state";
 import { queryProducts } from "./catalog";
 import { commerceErrorText } from "./errors";
 import { t } from "@/lib/i18n";
+import { CommerceToast, type ToastMessage, type ToastNotice } from "@/components/ui/commerce-toast";
+import { normalizeDigits } from "@/lib/input";
 
 type Store = CommerceSnapshot & {
   ready: boolean;
@@ -40,6 +42,9 @@ type Store = CommerceSnapshot & {
   products: Product[];
   capabilities: Capabilities;
   revision: number;
+  coupon: string;
+  setCoupon: (code: string) => void;
+  notify: (message: ToastMessage) => void;
   listProducts: (query?: ProductQuery) => Page<Product>;
   quote: (
     coupon?: string,
@@ -96,7 +101,28 @@ export function StoreProvider({
   const [sessionError, setSessionError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [revision, setRevision] = useState(0);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<ToastNotice | null>(null);
+  const noticeSequence = useRef(0);
+  const [coupon, setCouponState] = useState("");
+  const couponKey = "poodvin-coupon-v1:" + provider;
+  const notify = useCallback((message: ToastMessage) => {
+    setNotice({ ...message, id: ++noticeSequence.current });
+  }, []);
+  const dismissNotice = useCallback(() => setNotice(null), []);
+  const setCoupon = useCallback((code: string) => {
+    const normalized = capabilities.coupon ? normalizeDigits(code).trim().slice(0, 100) : "";
+    setCouponState(normalized);
+    try {
+      if (normalized) sessionStorage.setItem(couponKey, normalized);
+      else sessionStorage.removeItem(couponKey);
+    } catch { /* coupon is still available for this mounted session */ }
+  }, [capabilities.coupon, couponKey]);
+  useEffect(() => {
+    try {
+      setCouponState(capabilities.coupon ?
+        normalizeDigits(sessionStorage.getItem(couponKey) ?? "").trim().slice(0, 100) : "");
+    } catch { setCouponState(""); }
+  }, [capabilities.coupon, couponKey]);
   const [temporary, setTemporary] = useState(false);
   // Only public URL and allowlisted origins are passed as serialized configuration.
   const gatewayKey = JSON.stringify(sessionConfig ?? null);
@@ -174,17 +200,12 @@ export function StoreProvider({
       setTemporary(true);
     }
   }
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 2200);
-    return () => clearTimeout(timer);
-  }, [notice]);
-
-  function sync(result: CommerceResult<CommerceSnapshot>, message?: string) {
+  function sync(result: CommerceResult<CommerceSnapshot>,
+    message?: ToastMessage | ((snapshot: CommerceSnapshot) => ToastMessage)) {
     if (result.ok) {
       publish(result.value);
-      if (message) setNotice(message);
-    } else setNotice(commerceErrorText(lang, result.code));
+      if (message) notify(typeof message === "function" ? message(result.value) : message);
+    } else notify({ title: commerceErrorText(lang, result.code), error: true });
     return result;
   }
 
@@ -205,7 +226,7 @@ export function StoreProvider({
     action: (
       engine: CommerceSessionAdapter,
     ) => ReturnType<CommerceSessionAdapter["addItem"]>,
-    message?: string,
+    message?: ToastMessage | ((snapshot: CommerceSnapshot) => ToastMessage),
   ) {
     const engine = current.current;
     if (!engine || !begin()) return;
@@ -229,7 +250,7 @@ export function StoreProvider({
       }
     } catch {
       if (current.current === engine) {
-        setNotice(commerceErrorText(lang, "unavailable"));
+        notify({ title: commerceErrorText(lang, "unavailable"), error: true });
         if (provider !== "demo") {
           setSessionError(true);
           setReady(false);
@@ -277,22 +298,37 @@ export function StoreProvider({
         products,
         capabilities,
         revision,
+        coupon,
+        setCoupon,
+        notify,
         listProducts: (query) => queryProducts(products, query),
         quote,
         add: (id, variant) => {
           if (capabilities.cart)
             void mutate(
               (engine) => engine.addItem(id, variant),
-              t(lang, "سبد خرید به‌روز شد", "Cart updated"),
+              { title: t(lang, "سبد خرید به‌روز شد", "Cart updated"),
+                detail: products.find((p) => p.id === id)?.name[lang],
+                href: "/" + lang + "/cart", action: t(lang, "مشاهده سبد", "View cart") },
             );
         },
         qty: (id, variant, n) => {
           if (capabilities.cart)
-            void mutate((engine) => engine.setQuantity(id, variant, n));
+            void mutate((engine) => engine.setQuantity(id, variant, n),
+              n === 0 ? { title: t(lang, "محصول از سبد حذف شد", "Item removed from cart") } : undefined);
         },
         toggle: (id) => {
           if (capabilities.wishlist)
-            void mutate((engine) => engine.toggleWishlist(id));
+            void mutate((engine) => engine.toggleWishlist(id), (snapshot) => {
+              const added = snapshot.favorite.includes(id);
+              return {
+                title: added ? t(lang, "به علاقه‌مندی‌ها اضافه شد", "Added to wishlist")
+                  : t(lang, "از علاقه‌مندی‌ها حذف شد", "Removed from wishlist"),
+                detail: products.find((p) => p.id === id)?.name[lang],
+                href: "/" + lang + "/wishlist",
+                action: t(lang, "مشاهده علاقه‌مندی‌ها", "View wishlist"),
+              };
+            });
         },
         checkout: async (request, payment) => {
           if (!capabilities.checkout) return unsupported;
@@ -304,7 +340,10 @@ export function StoreProvider({
                 { ...request, locale: lang },
                 payment,
               );
-              if (result.ok) publish(demo.current.snapshot());
+              if (result.ok) {
+                publish(demo.current.snapshot());
+                setCoupon("");
+              }
               return result;
             }
             // No test outcome is passed to the gateway. It owns payment and the order state.
@@ -358,11 +397,7 @@ export function StoreProvider({
         </p>
       )}
       {children}
-      {notice && (
-        <div className="toast" role="status">
-          {notice}
-        </div>
-      )}
+      {notice && <CommerceToast key={notice.id} notice={notice} dismiss={dismissNotice} lang={lang}/>}
     </Context.Provider>
   );
 }

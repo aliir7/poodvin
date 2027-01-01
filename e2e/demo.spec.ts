@@ -33,9 +33,8 @@ test("mobile RTL navigation and demo OTP", async ({ page }) => {
   await page.getByRole("button", { name: "دریافت کد آزمایشی" }).click();
   await page.getByLabel("کد آزمایشی: 123456").fill("123456");
   await page.getByRole("button", { name: "تأیید کد" }).click();
-  await expect(
-    page.getByRole("link", { name: "حساب کاربری", exact: true }).last(),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/fa\/account\/?$/);
+  await expect(page.getByRole("heading",{name:"حساب کاربری"})).toBeVisible();
 });
 
 test("filters follow navigation, bilingual search and reset", async ({
@@ -75,7 +74,7 @@ test("Persian digits, digital-only order and coupon recovery", async ({
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await otp.fill("١٢٣٤٥٦");
   await page.getByRole("button", { name: "تأیید کد" }).click();
-  await expect(page.locator(".auth a")).toBeVisible();
+  await expect(page).toHaveURL(/\/fa\/account\/?$/);
   await page.goto("/fa/shop/?kind=digital");
   await page
     .getByRole("button", { name: /افزودن به سبد/ })
@@ -91,10 +90,12 @@ test("Persian digits, digital-only order and coupon recovery", async ({
   await pay.click();
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await page.getByLabel(/نام نمونه/).fill("علی");
-  const coupon = page.getByLabel(/کد تخفیف/);
+  const coupon = page.getByRole("textbox",{name:"کد تخفیف (POOD10)"});
   await coupon.fill("FAKE");
+  await page.getByRole("button",{name:"اعمال کد"}).click();
   await expect(pay).toBeDisabled();
   await coupon.fill("pood۱۰");
+  await page.getByRole("button",{name:"اعمال کد"}).click();
   await expect(page.locator(".total")).toContainText("۷۱۱٬۰۰۰");
   await pay.click();
   const code = await page.locator("code").innerText({ timeout: 4000 });

@@ -15,6 +15,19 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(out), **kwargs)
 
+    def send_error(self, code, message=None, explain=None):
+        fallback = out / "404.html"
+        if code == 404 and fallback.is_file():
+            data = fallback.read_bytes()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+        else:
+            super().send_error(code, message, explain)
+
     def end_headers(self):
         for key, value in headers:
             self.send_header(key, value)
