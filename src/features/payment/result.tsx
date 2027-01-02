@@ -17,6 +17,7 @@ function PaymentResultContent() {
     paymentStatus,
     sessionError,
     revision,
+    orders,
   } = useStore();
   const params = useSearchParams();
   const references = params.getAll("reference");
@@ -42,7 +43,11 @@ function PaymentResultContent() {
     };
   }, [key, ready, provider, capabilities.checkout, paymentStatus, reference]);
   if (!ready && sessionError) return null;
-  if (provider === "demo" || !capabilities.checkout)
+  if (provider === "demo") {
+    const order = orders.find(o=>o.id===reference && o.status==="paid-demo");
+    return <div className="container page"><h1>{t(lang,"نتیجه پرداخت آزمایشی","Demo payment result")}</h1><div className="form-panel"><p role="status">{!ready?t(lang,"در حال بررسی…","Checking…"):order?t(lang,"سفارش آزمایشی ثبت شد. وجهی منتقل نشده است.","Demo order complete. No money was transferred."):t(lang,"سفارش آزمایشی معتبر پیدا نشد.","No matching demo order was found.")}</p>{order&&<p dir="ltr">{order.id}</p>}<Link className="button" href={"/"+lang+"/orders"}>{t(lang,"مشاهده سفارش‌ها","View orders")}</Link></div></div>;
+  }
+  if (!capabilities.checkout)
     return (
       <div className="container page">
         <p>{commerceErrorText(lang, "unsupported")}</p>

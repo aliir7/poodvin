@@ -1,3 +1,4 @@
+import { themeStorageKey } from "../config/theme";
 import type { CommerceSnapshot } from "./contracts";
 export const empty: CommerceSnapshot = {
   cart: [],
@@ -5,4 +6,4 @@ export const empty: CommerceSnapshot = {
   orders: [],
   phone: "",
 };
-export const storageKey = "poodvin-demo-v1";
+export const storageKey = themeStorageKey("poodvin-demo-v1");

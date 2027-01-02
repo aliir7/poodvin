@@ -1,4 +1,5 @@
 "use client";
+import { themeStorageKey } from "../config/theme";
 import {
   createContext,
   useCallback,
@@ -104,7 +105,7 @@ export function StoreProvider({
   const [notice, setNotice] = useState<ToastNotice | null>(null);
   const noticeSequence = useRef(0);
   const [coupon, setCouponState] = useState("");
-  const couponKey = "poodvin-coupon-v1:" + provider;
+  const couponKey = themeStorageKey("poodvin-coupon-v1") + ":" + provider;
   const notify = useCallback((message: ToastMessage) => {
     setNotice({ ...message, id: ++noticeSequence.current });
   }, []);

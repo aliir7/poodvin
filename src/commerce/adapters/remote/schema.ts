@@ -38,6 +38,9 @@ const variant = z.object({
   label: localized,
   price: integer,
   stock: integer,
+  size: z.string().min(1).max(50).optional(),
+  color: z.object({ id: identifier, label: localized, hex: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).optional(),
+  image: image.optional(),
 });
 const unique = (values: string[]) => new Set(values).size === values.length;
 export const productSchema = z
@@ -51,6 +54,8 @@ export const productSchema = z
     edition: z.literal("deluxe").optional(),
     kind: z.enum(["physical", "digital"]),
     image,
+    gallery: z.array(image).max(20).optional(),
+    material: localized.optional(),
     price: integer,
     stock: integer,
     platform: z.string().max(200),

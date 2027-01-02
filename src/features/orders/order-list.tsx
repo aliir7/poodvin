@@ -24,7 +24,7 @@ export function DigitalCode({ code, name }: { code: string; name: string }) {
 }
 
 export function OrderCard({ order, compact = false, headingLevel = 3 }: { order: Order; compact?: boolean; headingLevel?: 2 | 3 }) {
-  const { lang, products } = useStore();
+  const { lang, products, capabilities } = useStore();
   const [expanded, setExpanded] = useState(!compact);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return <article className="form-panel order account-order">
@@ -45,18 +45,18 @@ export function OrderCard({ order, compact = false, headingLevel = 3 }: { order:
       </div>;
     })}
     <div className="order-total"><span>{t(lang, "مبلغ سفارش", "Order total")}</span><strong>{money(lang, order.total)}</strong></div>
-    {expanded && order.codes.map((c) => <DigitalCode name={c.name} code={c.code} key={c.code}/>)}
+    {expanded && capabilities.digitalDelivery && order.codes.map((c) => <DigitalCode name={c.name} code={c.code} key={c.code}/>)}
     <button type="button" className="secondary-button order-expand" aria-expanded={expanded}
       onClick={() => setExpanded(!expanded)}>{t(lang, expanded ? "بستن جزئیات" : "جزئیات سفارش", expanded ? "Hide details" : "Order details")}
       <ChevronDown size={18} aria-hidden="true"/></button>
   </article>;
 }
 export function OrderList({ compact = false, headingLevel = 3 }: { compact?: boolean; headingLevel?: 2 | 3 }) {
-  const { lang, orders } = useStore();
+  const { lang, orders, capabilities } = useStore();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return orders.length ? <div className="order-list">{(compact ? orders.slice(0,1) : orders)
     .map((order) => <OrderCard order={order} compact={compact} headingLevel={headingLevel} key={order.id}/>)}</div>
     : <div className="account-empty"><ShoppingBag size={38} aria-hidden="true"/><Heading>{t(lang, "هنوز سفارشی ثبت نشده", "No orders yet")}</Heading>
-      <p>{t(lang, "با خرید آزمایشی، سفارش‌ها و کدهای دیجیتال اینجا نمایش داده می‌شوند.", "Place a demo order to see it and its digital codes here.")}</p>
+      <p>{capabilities.digitalDelivery?t(lang, "با خرید آزمایشی، سفارش‌ها و کدهای دیجیتال اینجا نمایش داده می‌شوند.", "Place a demo order to see it and its digital codes here."):t(lang,"سفارش‌های آزمایشی اینجا نمایش داده می‌شوند.","Your demo orders appear here.")}</p>
       <Link className="button" href={"/" + lang + "/shop"}>{t(lang, "مشاهده فروشگاه", "Browse store")}</Link></div>;
 }

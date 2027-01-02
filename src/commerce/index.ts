@@ -1,5 +1,7 @@
 // Server-side adapter selection. Only normalized public data crosses into client components.
 import "server-only";
+import { isFashion } from "../config/theme";
+import { fashionAdapter } from "./adapters/fashion-demo";
 import { demoAdapter } from "./adapters/demo";
 import { createWooAdapter } from "./adapters/remote/woocommerce";
 import { createRestAdapter } from "./adapters/remote/rest";
@@ -8,7 +10,7 @@ import type { CommerceAdapter } from "./contracts";
 
 function select(): CommerceAdapter {
   const provider = process.env.POODVIN_PROVIDER || "demo";
-  if (provider === "demo") return demoAdapter;
+  if (provider === "demo") return isFashion ? fashionAdapter : demoAdapter;
   if (provider === "rest")
     return createRestAdapter({
       url: process.env.POODVIN_REST_URL ?? "",

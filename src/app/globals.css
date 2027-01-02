@@ -2,6 +2,8 @@
 @import "../themes/gaming/tokens.css";
 @import "../themes/gaming/storefront.css";
 @import "../themes/gaming/customer-experience.css";
+@import "../themes/fashion/tokens.css";
+@import "../themes/fashion/storefront.css";
 @font-face {
   font-family: Dastkhat;
   src: url("/fonts/DastkhatNoEn-Variable.woff2") format("woff2");

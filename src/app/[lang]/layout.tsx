@@ -1,3 +1,5 @@
+import { theme } from "@/config/theme";
+import { ThemeInit } from "@/themes/fashion/init";
 import { seoSettings } from "@/lib/seo/site";
 import "@fontsource-variable/space-grotesk";
 import "../globals.css";
@@ -29,8 +31,8 @@ export default async function Layout({
     storefrontSession(),
   ]);
   return (
-    <html lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
-      <body>
+    <html data-theme={theme} data-mode={theme==="fashion"?"light":undefined} suppressHydrationWarning lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
+      <body><ThemeInit/>
         <StoreProvider
           capabilities={session.capabilities}
           sessionConfig={session.sessionConfig}

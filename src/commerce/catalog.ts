@@ -21,7 +21,13 @@ export function queryProducts(
         p.categorySlugs?.includes(query.category)) &&
       (!query.kind || p.kind === query.kind) &&
       (!query.platform || p.platform === query.platform) &&
-      [p.name.fa, p.name.en, p.platform].some((field) =>
+      ((!query.size && !query.color && query.minPrice === undefined && query.maxPrice === undefined) ||
+        p.variants.some((v) => v.stock > 0 &&
+          (!query.size || v.size === query.size) &&
+          (!query.color || v.color?.id === query.color) &&
+          (query.minPrice === undefined || v.price >= query.minPrice) &&
+          (query.maxPrice === undefined || v.price <= query.maxPrice))) &&
+      [p.name.fa, p.name.en, p.platform, ...(p.variants.some(v=>v.size)?[p.description.fa,p.description.en]:[])].some((field) =>
         searchKey(field).includes(term),
       ),
   );

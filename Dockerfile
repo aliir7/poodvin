@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN --mount=type=secret,id=poodvin_env,target=/app/.env.production.local npm run build && rm -rf .next/cache
+ARG POODVIN_THEME
+RUN --mount=type=secret,id=poodvin_env,target=/app/.env.production.local if [ -z "$POODVIN_THEME" ]; then unset POODVIN_THEME; fi; npm run build && rm -rf .next/cache
 
 FROM node:24-alpine
 WORKDIR /app

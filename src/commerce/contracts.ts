@@ -1,11 +1,15 @@
 export type Locale = "fa" | "en";
 export type Localized = Record<Locale, string>;
 export type ProductKind = "physical" | "digital";
+export interface ColorOption { id: string; label: Localized; hex: string }
 export interface Variant {
   id: string;
   label: Localized;
   price: number;
   stock: number;
+  size?: string;
+  color?: ColorOption;
+  image?: string;
 }
 export interface Product {
   id: string;
@@ -18,6 +22,8 @@ export interface Product {
   edition?: "deluxe";
   kind: ProductKind;
   image: string;
+  gallery?: string[];
+  material?: Localized;
   price: number;
   stock: number;
   platform: string;
@@ -68,6 +74,10 @@ export interface ProductQuery {
   category?: string;
   kind?: ProductKind;
   platform?: string;
+  size?: string;
+  color?: string;
+  minPrice?: number;
+  maxPrice?: number;
   sort?: ProductSort;
   page?: number;
   pageSize?: number;

@@ -1,3 +1,5 @@
+import { isFashion } from "@/config/theme";
+import { FashionHome } from "@/themes/fashion/home";
 import { publicMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
@@ -16,6 +18,7 @@ export default async function Home({
     commerce.products(),
     commerce.categories(),
   ]);
+  if (isFashion) return <FashionHome lang={lang} products={products} categories={categories} demo={commerce.provider==="demo"}/>;
   const base = "/" + lang;
   const physical = products.filter((p) => p.kind === "physical").slice(0, 8);
   const digital = products.filter((p) => p.kind === "digital").slice(0, 8);

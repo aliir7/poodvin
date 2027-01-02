@@ -1,3 +1,5 @@
+import { theme } from "@/config/theme";
+import { ThemeInit } from "@/themes/fashion/init";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { publicText } from "@/lib/seo/site";
 import type { Metadata } from "next";
@@ -15,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fa" dir="rtl">
-      <body>{children}</body>
+    <html data-theme={theme} data-mode={theme==="fashion"?"light":undefined} suppressHydrationWarning lang="fa" dir="rtl">
+      <body><ThemeInit/>{children}</body>
     </html>
   );
 }

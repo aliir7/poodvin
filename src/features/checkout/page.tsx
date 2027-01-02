@@ -132,11 +132,12 @@ export function CheckoutPage() {
               "No real payment was made.",
             )}
           </p>
-          {result.codes.map((c) => (
+          {capabilities.digitalDelivery && result.codes.map((c) => (
             <p key={c.code}>
               {c.name}: <code dir="ltr">{c.code}</code>
             </p>
           ))}
+          <Link className="secondary-button" href={"/"+lang+"/payment-result?reference="+encodeURIComponent(result.id)}>{t(lang,"نتیجه پرداخت آزمایشی","Demo payment result")}</Link>
           <Link className="button" href={"/" + lang + "/orders"}>
             {t(lang, "مشاهده سفارش‌ها", "View orders")}
           </Link>
@@ -166,8 +167,8 @@ export function CheckoutPage() {
               <p className="demo-note">
                 {t(
                   lang,
-                  "پرداخت و تحویل کد فقط آزمایشی است. اطلاعات واقعی وارد نکنید.",
-                  "Payment and code delivery are simulated. Do not enter real personal data.",
+                  "پرداخت فقط آزمایشی است. اطلاعات واقعی وارد نکنید.",
+                  "Payment is simulated. Do not enter real personal data.",
                 )}
               </p>
             )}

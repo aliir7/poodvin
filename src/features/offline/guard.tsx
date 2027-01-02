@@ -1,4 +1,5 @@
 "use client";
+import { isFashion } from "@/config/theme";
 import { useEffect, useRef, useState } from "react";
 import { WifiOff, RefreshCw, ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -35,7 +36,7 @@ export function OfflineGuard({lang}: {lang:Locale}) {
     if (sw && window.isSecureContext && process.env.NODE_ENV === "production") {
       sw.addEventListener("message",message);
       // Registration failures must never block the normal storefront.
-      void sw.register("/poodvin-sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
+      void sw.register(isFashion?"/poodvin-sw.js?theme=fashion":"/poodvin-sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
     }
     return () => {
       window.removeEventListener("offline",offline);

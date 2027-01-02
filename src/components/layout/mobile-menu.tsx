@@ -1,4 +1,5 @@
 "use client";
+import { isFashion } from "@/config/theme";
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { X, Search, UserRound, Home, LayoutGrid, Heart, Info, Mail, CircleHelp, FileText, ChevronLeft, Globe } from "lucide-react";
@@ -32,7 +33,7 @@ export function MobileMenu({ path, onClose, brand, trigger }: {
   const primaryLinks = [
     [Home, "", "خانه", "Home"],
     [LayoutGrid, "/shop", "فروشگاه", "Shop"],
-    ...(capabilities.wishlist ? [[Heart,"/wishlist","علاقه‌مندی‌ها","Wishlist"] as const] : []),
+    ...(!isFashion && capabilities.wishlist ? [[Heart,"/wishlist","علاقه‌مندی‌ها","Wishlist"] as const] : []),
   ] as const;
   const supportLinks = [
     [Info,"/about","درباره ما","About"],
@@ -64,11 +65,11 @@ export function MobileMenu({ path, onClose, brand, trigger }: {
       <nav className="drawer-category-section" aria-label={t(lang,"دسته‌بندی‌ها","Categories")}>
         <div className="drawer-section-label">{t(lang,"دسته‌بندی‌ها","Categories")}</div>
         {provider === "demo" ? <div className="drawer-categories">
-          {([["consoles","کنسول و دسته","Consoles"],["headsets","هدست گیمینگ","Headsets"],["gift-cards","گیفت کارت","Gift cards"]] as const).map(([slug,fa,en]) =>
+          {(isFashion? [["women","زنانه","Women"],["men","مردانه","Men"],["accessories","اکسسوری","Accessories"]] : [["consoles","کنسول و دسته","Consoles"],["headsets","هدست گیمینگ","Headsets"],["gift-cards","گیفت کارت","Gift cards"]]).map(([slug,fa,en]) =>
             <Link key={slug} href={base+"/category/"+slug} aria-current={current === base+"/category/"+slug ? "page" : undefined} onClick={onClose}>{t(lang,fa,en)}</Link>)}
         </div> : <div className="drawer-categories drawer-general">
           <Link href={base+"/shop"} onClick={onClose}>{t(lang,"همه محصولات","All products")}</Link>
-          <Link href={base+"/shop?kind=digital"} onClick={onClose}>{t(lang,"محصولات دیجیتال","Digital products")}</Link>
+          {!isFashion && <Link href={base+"/shop?kind=digital"} onClick={onClose}>{t(lang,"محصولات دیجیتال","Digital products")}</Link>}
         </div>}
       </nav>
       <nav className="drawer-links drawer-support" aria-label={t(lang,"راهنما و پشتیبانی","Help and support")}>
