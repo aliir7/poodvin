@@ -1,4 +1,5 @@
 "use client";
+import { isFashion } from "@/config/theme";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
 import type { Product } from "@/commerce/contracts";
@@ -33,13 +34,13 @@ export function ProductCard({
           width={360}
           height={300}
         />
-        <span className="kind-tag">
+        {!isFashion && <span className="kind-tag">
           {t(
             lang,
             p.kind === "digital" ? "دیجیتال" : "فیزیکی",
             p.kind === "digital" ? "Digital" : "Physical",
           )}
-        </span>
+        </span>}
         {p.edition === "deluxe" && <span className="edition-tag">Deluxe</span>}
       </Link>
       {capabilities.wishlist && (
@@ -57,13 +58,14 @@ export function ProductCard({
         </button>
       )}
       <div className="product-info">
-        <small dir="ltr">{p.platform}</small>
+        {!isFashion && <small dir="ltr">{p.platform}</small>}
         <Link href={"/" + lang + "/product/" + p.slug} prefetch={false}>
           <Heading>{p.name[lang]}</Heading>
         </Link>
+        {isFashion && <div className="fashion-swatches" aria-label={t(lang,"رنگ‌ها","Colors")}>{[...new Map(p.variants.flatMap(v=>v.color?[[v.color.id,v.color] as const]:[])).values()].map(c=><span key={c.id} title={c.label[lang]} style={{backgroundColor:c.hex}}/>)}</div>}
         <div className="price-row">
           <strong>{money(lang, p.price)}</strong>
-          {capabilities.cart && (
+          {capabilities.cart && !isFashion && (
             <button
               className="square-button"
               aria-label={

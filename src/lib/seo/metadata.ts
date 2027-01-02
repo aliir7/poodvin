@@ -1,3 +1,4 @@
+import { isFashion, themeHero, themeAccountImage } from "@/config/theme";
 import type { Metadata } from "next";
 import type { Locale, Localized } from "@/commerce/contracts";
 import {
@@ -22,7 +23,7 @@ export function pageMetadata(
     ? title
     : title + (lang === "fa" ? " | پودوین" : " | Poodvin");
   const socialImage = origin
-    ? new URL(options.image || "/images/hero.webp", origin).href
+    ? new URL(options.image || themeHero, origin).href
     : undefined;
   return {
     title: { absolute: fullTitle },

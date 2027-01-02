@@ -1,4 +1,6 @@
 "use client";
+import { isFashion, themeHero, themeAccountImage } from "@/config/theme";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UserRound, Package, LogOut, LayoutDashboard, KeyRound, Heart, MapPin, Ticket, Headphones, ChevronLeft, ArrowUpRight, Copy, ShieldCheck, Gamepad2 } from "lucide-react";
@@ -47,9 +49,9 @@ export function AccountPage() {
   if (!phone) return <div className="container page account-page">
     <section className="account-welcome guest-welcome">
       <div><span className="account-demo"><ShieldCheck size={17}/>{t(lang, "حساب آزمایشی", "Demo account")}</span>
-        <h1>{t(lang, "حساب کاربری", "My account")}</h1><p>{t(lang, "با شماره نمونه وارد شوید و خریدها، کدها و نشانی‌های آزمایشی را مدیریت کنید.", "Sign in with a sample number to manage demo purchases, codes and addresses.")}</p>
+        <h1>{t(lang, "حساب کاربری", "My account")}</h1><p>{isFashion?t(lang,"با شماره نمونه وارد شوید و خریدها و نشانی‌های آزمایشی را مدیریت کنید.","Sign in with a sample number to manage demo purchases and addresses."):t(lang, "با شماره نمونه وارد شوید و خریدها، کدها و نشانی‌های آزمایشی را مدیریت کنید.", "Sign in with a sample number to manage demo purchases, codes and addresses.")}</p>
         <Link className="button" href={base + "/login"}>{t(lang, "ورود / ثبت‌نام آزمایشی", "Demo sign-in")}<ArrowUpRight size={19}/></Link></div>
-      <img src="/images/console.webp" alt="" width={480} height={320}/>
+      <img src={themeAccountImage} alt="" width={480} height={320}/>
     </section>
     <div className="account-quick-grid"><Link className="form-panel" href={base + "/orders"}><Package size={26}/>{t(lang, "سفارش‌های این مرورگر", "Browser order history")}</Link>
       {capabilities.wishlist && <Link className="form-panel" href={base + "/wishlist"}><Heart size={26}/>{t(lang, "علاقه‌مندی‌ها", "Wishlist")}</Link>}
@@ -72,8 +74,8 @@ export function AccountPage() {
         {active === "overview" && <>
           <section className="account-welcome"><div><span className="account-demo"><ShieldCheck size={17}/>{t(lang, "حساب آزمایشی", "Demo account")}</span>
             <h2>{t(lang, "سلام، ", "Hello, ")}{profile.name || t(lang, "کاربر نمونه!", "demo user!")}</h2>
-            <p>{t(lang, "سفارش‌ها، کدهای دیجیتال و تنظیمات حساب را یک‌جا مدیریت کن.", "Manage orders, digital codes and account settings in one place.")}</p>
-          </div><img src="/images/console.webp" alt="" width={480} height={260}/></section>
+            <p>{isFashion?t(lang,"سفارش‌ها و تنظیمات حساب را یک‌جا مدیریت کن.","Manage orders and account settings in one place."):t(lang, "سفارش‌ها، کدهای دیجیتال و تنظیمات حساب را یک‌جا مدیریت کن.", "Manage orders, digital codes and account settings in one place.")}</p>
+          </div><img src={themeAccountImage} alt="" width={480} height={260}/></section>
           <div className="account-stats">
             {([
               ["orders", Package, orders.length, "سفارش", "Orders"],

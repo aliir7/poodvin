@@ -1,4 +1,6 @@
 "use client";
+import { isFashion, themeHero, themeAccountImage } from "@/config/theme";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -48,7 +50,7 @@ export function LoginPage() {
   if (!capabilities.otpDemo) return <div className="container page"><h1>{t(lang,"ورود","Sign in")}</h1><p>{commerceErrorText(lang, "unsupported")}</p></div>;
   return <div className="container page auth-page">
     <div className="auth-layout auth-redesign" data-step={sent ? "verify" : "mobile"}>
-      <div className="auth-art" aria-hidden="true"><img src="/images/hero.webp" alt="" width={750} height={500}/><div className="auth-art-copy"><b>POODVIN</b><p>{t(lang,"تجربه‌ای فراتر از بازی","Beyond the game")}</p></div></div>
+      <div className="auth-art" aria-hidden="true"><img src={themeHero} alt="" width={750} height={500}/><div className="auth-art-copy"><b>POODVIN</b><p>{isFashion?t(lang,"استایل، به روایت تو","Style, in your own words"):t(lang,"تجربه‌ای فراتر از بازی","Beyond the game")}</p></div></div>
       <div className="auth form-panel">
         <div className="auth-steps" aria-label={t(lang,"مراحل ورود","Sign-in steps")}>
           <span data-current={!sent}><i>{sent ? <Check size={15}/> : "1"}</i>{t(lang,"شماره موبایل","Mobile number")}</span><span className="step-line"/><span data-current={sent}><i>2</i>{t(lang,"تأیید کد","Verify code")}</span>

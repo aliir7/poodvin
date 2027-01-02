@@ -1,4 +1,5 @@
 "use client";
+import { isFashion, themeHero } from "@/config/theme";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
@@ -41,7 +42,15 @@ function CatalogContent({
     ["physical", "digital"].find((k) => params.get("kind") === k) ?? "all";
   const sort = params.get("sort") ?? "featured";
   const platform = params.get("platform") ?? "all";
-  const activeFilters =
+  const size=params.get("size")??"all";
+  const color=params.get("color")??"all";
+  const minPrice=params.get("minPrice")??"";
+  const maxPrice=params.get("maxPrice")??"";
+  const priceValue=(s:string)=>s && Number.isFinite(Number(s)) && Number(s)>=0?Number(s):undefined;
+  const variants=products.filter(p=>!category||p.category===category.slug||p.categorySlugs?.includes(category.slug)).flatMap(p=>p.variants);
+  const colors=[...new Map(variants.flatMap(v=>v.color?[[v.color.id,v.color] as const]:[])).values()];
+  const sizes=[...new Set(variants.flatMap(v=>v.size?[v.size]:[]))];
+  const activeFilters = Number(size!=="all")+Number(color!=="all")+Number(!!minPrice)+Number(!!maxPrice)+
     Number(kind !== "all") +
     Number(platform !== "all") +
     Number(sort !== "featured");
@@ -64,8 +73,9 @@ function CatalogContent({
   const result = listProducts({
     category: category?.slug,
     q,
-    kind: kind === "physical" || kind === "digital" ? kind : undefined,
-    platform: platform === "all" ? undefined : platform,
+    size:isFashion&&size!=="all"?size:undefined, color:isFashion&&color!=="all"?color:undefined, minPrice:isFashion?priceValue(minPrice):undefined,maxPrice:isFashion?priceValue(maxPrice):undefined,
+    kind: !isFashion && (kind === "physical" || kind === "digital") ? kind : undefined,
+    platform: isFashion || platform === "all" ? undefined : platform,
     sort: (sort === "low" || sort === "high"
       ? sort
       : "featured") satisfies ProductSort,
@@ -74,13 +84,13 @@ function CatalogContent({
   const filtered = result.items;
   return (
     <div className="container page catalog-page">
-      <header className="page-heading">
+      <header className={isFashion?"fashion-category-banner couture-frame":"page-heading"}><div>
         <h1>
           {category?.name[lang] ??
             (search
               ? t(lang, "جستجوی محصولات", "Search products")
               : t(lang, "فروشگاه", "Shop"))}
-        </h1>
+        </h1>{isFashion&&<p>{t(lang,"انتخابی از پوشاک و اکسسوری با دوخت دقیق","Considered clothing and accessories")}</p>}</div>{isFashion&&<img src={category?.image??themeHero} alt="" width={512} height={512}/>}
       </header>
       <div
         className="filters"
@@ -122,6 +132,12 @@ function CatalogContent({
           />
         </button>
         <div id="catalog-controls" className="filter-controls">
+          {isFashion ? <>
+          <label className="filter-control"><span>{t(lang,"سایز","Size")}</span><select value={size} onChange={e=>update("size",e.target.value)}><option value="all">{t(lang,"همه","All")}</option>{sizes.map(x=><option key={x}>{x}</option>)}</select></label>
+          <label className="filter-control"><span>{t(lang,"رنگ","Color")}</span><select value={color} onChange={e=>update("color",e.target.value)}><option value="all">{t(lang,"همه","All")}</option>{colors.map(c=><option value={c.id} key={c.id}>{c.label[lang]}</option>)}</select></label>
+          <label className="filter-control"><span>{t(lang,"حداقل قیمت (تومان)","Min price (toman)")}</span><input type="number" min="0" value={minPrice} onChange={e=>update("minPrice",e.target.value)}/></label>
+          <label className="filter-control"><span>{t(lang,"حداکثر قیمت (تومان)","Max price (toman)")}</span><input type="number" min="0" value={maxPrice} onChange={e=>update("maxPrice",e.target.value)}/></label>
+          </> : <>
           <label className="filter-control">
             <span>{t(lang, "نوع محصول", "Product type")}</span>
             <select
@@ -153,6 +169,7 @@ function CatalogContent({
               ))}
             </select>
           </label>
+          </>}
           <label className="filter-control">
             <span>{t(lang, "مرتب‌سازی", "Sort")}</span>
             <select

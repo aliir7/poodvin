@@ -1,3 +1,4 @@
+import { isFashion } from "../../config/theme";
 import type { Locale, Localized } from "@/commerce/contracts";
 
 // A template cannot assume a customer's hostname or index their preview.
@@ -94,6 +95,10 @@ export const publicText: Record<PublicPage, PageText> = {
     description: { fa: "شرایط استفاده نمونه، سفارش، پرداخت، ارسال و حریم خصوصی پودوین.", en: "Sample storefront terms covering orders, payment, shipping and privacy." },
   },
 };
+if(isFashion){
+ publicText[""]={title:{fa:"فروشگاه پوشاک و اکسسوری پودوین",en:"Poodvin Fashion · Couture Geometry"},description:{fa:"کالکشن پوشاک زنانه، مردانه و اکسسوری پودوین؛ استایل با برش‌های دقیق و رنگ‌های گرم.",en:"Explore Poodvin clothing and accessories collections in a warm couture palette."}};
+ publicText.shop={title:{fa:"فروشگاه پوشاک پودوین",en:"Shop Poodvin Fashion"},description:{fa:"پوشاک و اکسسوری را بر اساس سایز، رنگ و قیمت بررسی کنید.",en:"Browse clothing and accessories by size, color and price."}};
+}
 export const privateText: Record<string, Localized> = {
   search: { fa: "جستجوی محصولات", en: "Search products" },
   cart: { fa: "سبد خرید", en: "Cart" },

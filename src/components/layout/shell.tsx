@@ -1,4 +1,6 @@
 "use client";
+import { isFashion } from "@/config/theme";
+import { FashionMode } from "@/themes/fashion/mode";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -10,6 +12,7 @@ import {
   Menu,
   X,
   Gamepad2,
+  Home,
   LayoutGrid,
   Headphones,
   Truck,
@@ -32,16 +35,16 @@ function Brand() {
         strokeWidth="6.8"
       >
         <path
-          stroke="#267aff"
+          stroke={isFashion?"currentColor":"#267aff"}
           d="M17 15a9 9 0 1 1 14 0L17 33a9 9 0 1 0 14 0Z"
         />
         <path
-          stroke="#a3e635"
+          stroke={isFashion?"currentColor":"#a3e635"}
           d="M15 31a9 9 0 1 1 0-14l18 14a9 9 0 1 0 0-14Z"
         />
-        <path stroke="#267aff" d="M19 30l10-12" />
+        <path stroke={isFashion?"currentColor":"#267aff"} d="M19 30l10-12" />
       </svg>
-      POODVIN
+      <span>POODVIN{isFashion && <small className="fashion-brand-sub">FASHION</small>}</span>
     </Link>
   );
 }
@@ -96,9 +99,7 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               {t(lang, "فروشگاه", "Shop")}
             </Link>
-            <Link href={base + "/shop?kind=digital"}>
-              {t(lang, "بازی دیجیتال", "Digital games")}
-            </Link>
+            {isFashion ? (provider==="demo" && ["women","men","accessories"].map((slug,i)=><Link key={slug} href={base+"/category/"+slug}>{t(lang,["زنانه","مردانه","اکسسوری"][i],["Women","Men","Accessories"][i])}</Link>)) : <Link href={base + "/shop?kind=digital"}>{t(lang, "بازی دیجیتال", "Digital games")}</Link>}
             <Link
               href={base + "/about"}
               aria-current={path === base + "/about" ? "page" : undefined}
@@ -106,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {t(lang, "درباره ما", "About")}
             </Link>
           </nav>
-          <div className="header-actions">
+          <div className="header-actions">{isFashion && <FashionMode lang={lang}/>}
             <Link
               href={
                 path === "/"
@@ -127,7 +128,7 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               <Search size={20} />
             </Link>
-            {capabilities.wishlist && (
+            {!isFashion && capabilities.wishlist && (
               <Link
                 className="header-wishlist"
                 aria-label={countLabel(
@@ -180,7 +181,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="container">
           <div className="benefits">
             {[
-              [Truck, "ارسال تجهیزات", "Gear delivery"],
+              [Truck, isFashion?"ارسال پوشاک":"ارسال تجهیزات", isFashion?"Fashion delivery":"Gear delivery"],
               ...(provider === "demo"
                 ? [[ShieldCheck, "پرداخت آزمایشی", "Demo purchase"]]
                 : []),
@@ -198,7 +199,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="footer-content">
             <div>
               <Brand />
-              <p>{t(lang, "تجربه‌ای فراتر از بازی", "Beyond the game")}</p>
+              <p>{isFashion?t(lang,"استایل، به روایت تو","Style, in your own words"):t(lang, "تجربه‌ای فراتر از بازی", "Beyond the game")}</p>
               {provider === "demo" && (
                 <small>
                   {t(
@@ -216,9 +217,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Link href={base + "/about"}>
                   {t(lang, "درباره ما", "About")}
                 </Link>
-                <Link href={base + "/shop?kind=digital"}>
-                  {t(lang, "بازی‌های دیجیتال", "Digital games")}
-                </Link>
+                {!isFashion && <Link href={base + "/shop?kind=digital"}>{t(lang, "بازی‌های دیجیتال", "Digital games")}</Link>}
               </div>
               <div>
                 <h2>{t(lang, "راهنما و پشتیبانی", "Help & support")}</h2>
@@ -237,17 +236,17 @@ export function Shell({ children }: { children: ReactNode }) {
       </footer>
       <nav
         style={{
-          gridTemplateColumns: `repeat(${3 + Number(capabilities.cart) + Number(capabilities.otpDemo)}, 1fr)`,
+          gridTemplateColumns: `repeat(${(isFashion?2:3) + Number(capabilities.cart) + Number(capabilities.otpDemo)}, 1fr)`,
         }}
         className="bottom-nav"
         aria-label={t(lang, "منوی موبایل", "Mobile navigation")}
       >
         {[
-          [Gamepad2, "", "خانه", "Home"],
+          [isFashion?Home:Gamepad2, "", "خانه", "Home"],
           [LayoutGrid, "/shop", "فروشگاه", "Shop"],
-          [Search, "/search", "جستجو", "Search"],
-          [ShoppingBag, "/cart", "سبد", "Cart"],
-          [UserRound, "/account", "حساب", "Account"],
+          ...(!isFashion?[[Search, "/search", "جستجو", "Search"]]:[]),
+          [ShoppingBag, "/cart", isFashion?"سبد خرید":"سبد", "Cart"],
+          [UserRound, "/account", isFashion?"حساب کاربری":"حساب", "Account"],
         ]
           .filter(
             ([, p]) =>

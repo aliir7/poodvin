@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
     { id:"privacy", Icon:ShieldCheck, title:t(lang,"حریم خصوصی","Privacy"), text:demo
       ? t(lang,"تاریخچه آزمایشی در مرورگر ذخیره می‌شود. پروفایل و نشانی نمونه بر اساس شماره واردشده نگهداری می‌شوند. با پاک کردن داده‌های سایت می‌توانید آن‌ها را حذف کنید. فرم تماس پیامی ارسال نمی‌کند.","Demo history stays in this browser. Sample profiles and addresses are stored per entered number. Clear site data to remove them. The sample contact form does not send a message.")
       : t(lang,"سیاست حفظ و پردازش داده‌های مشتری باید توسط فروشنده و ارائه‌دهنده بک‌اند اعلام شود. این متن جایگزین سیاست تجاری واقعی نیست.","The merchant and backend provider must publish their customer data policy. This text is not a substitute for actual commercial terms.") },
-  ];
+  ].filter(s=>s.id!=="digital"||commerce.capabilities.digitalDelivery);
   return <div className="container page information-page">
     <div className="info-breadcrumb"><Link href={"/"+lang}>{t(lang,"خانه","Home")}</Link><span>/</span><span>{t(lang,"قوانین و مقررات","Terms")}</span></div>
     <section className="info-heading"><h1>{t(lang,"قوانین و مقررات","Terms and conditions")}</h1><p>{t(lang,"پیش‌نویس نمونه برای قالب؛ لازم است فروشنده پیش از عرضه واقعی آن را تکمیل و بررسی کند.","Sample template draft. The merchant must complete and review it before a commercial launch.")}</p></section>

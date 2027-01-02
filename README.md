@@ -65,3 +65,6 @@ For the static browser suite, serve `out/` with directory indexes and set `POODV
 Demo, WooCommerce v3 catalog and Custom REST v1 catalog adapters are selectable via environment variables. Remote catalogs default to read-only. Configure an optional external browser-session gateway for authoritative cart, wishlist, quote, checkout redirects and backend-verified payment status. Actual account authentication, order history and digital entitlements remain disabled outside Demo. Reviews are disabled by capability; actual OTP service and payment integration are out of scope for the demo. Prototype imagery is AI-generated, including fictional names, and needs similarity/licensing review before commercial distribution. The header and footer use a provisional interwoven mark. Final concept B lettering and vector refinement are pending. Font licenses are included.
 
 See [architecture](docs/architecture.md) and [commerce integration boundary](docs/integrations/commerce-contract.md) for decisions, current capabilities and integration requirements.
+
+### Fashion demo (v1.1.0)
+`POODVIN_THEME=fashion npm run dev` selects the Burgundy Couture storefront. Gaming remains default. For setup and test commands see [Fashion guide (Persian)](docs/design/fashion-theme.fa.md).

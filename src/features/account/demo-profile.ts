@@ -1,3 +1,4 @@
+import { themeStorageKey } from "../../config/theme";
 import { z } from "zod";
 
 const addressSchema = z.object({
@@ -14,7 +15,7 @@ const profileSchema = z.object({
 export type DemoProfile = z.infer<typeof profileSchema>;
 export type DemoAddress = z.infer<typeof addressSchema>;
 export const emptyProfile: DemoProfile = { name: "", email: "", addresses: [], primaryAddress: "" };
-export const profileKey = (phone: string) => "poodvin-demo-profile-v1:" + phone;
+export const profileKey = (phone: string) => themeStorageKey("poodvin-demo-profile-v1") + ":" + phone;
 export function validateProfile(value: unknown): DemoProfile | undefined {
   const parsed = profileSchema.safeParse(value);
   if (!parsed.success) return undefined;

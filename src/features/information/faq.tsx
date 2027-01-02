@@ -1,4 +1,5 @@
 "use client";
+import { isFashion } from "@/config/theme";
 import Link from "next/link";
 import { useState } from "react";
 import { Search, Plus, Headphones } from "lucide-react";
@@ -25,7 +26,7 @@ const connectedItems = [
 export function Faq({ lang, demo }: { lang: Locale; demo: boolean }) {
   const [query,setQuery] = useState("");
   const [category,setCategory] = useState("all");
-  const items = (demo ? demoItems : connectedItems).filter((item) => (category === "all" || item.category === category)
+  const items = (demo ? (isFashion ? [...demoItems.filter(x=>!x.question.en.includes("digital codes")&&!x.question.en.includes("place a demo order")),entry("order","چگونه سایز و رنگ را انتخاب کنم؟","How do I select size and color?","در صفحه محصول رنگ و سایز موجود را انتخاب کنید؛ راهنمای سایز نمونه را بررسی کنید. در تسویه حساب از نشانی و شماره نمونه استفاده کنید.","Choose an available size and color in the product page and consult the illustrative size guide. Use sample details in checkout.")] : demoItems) : connectedItems).filter((item) => (category === "all" || item.category === category)
     && searchKey(item.question[lang]+" "+item.answer[lang]).includes(searchKey(query)));
   return <>
     <section className="faq-hero info-geometric">

@@ -1,4 +1,6 @@
 "use client";
+import { isFashion, themeHero, themeAccountImage } from "@/config/theme";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Home, ShoppingBag, Search } from "lucide-react";
@@ -25,7 +27,7 @@ export function MissingPage({ global = false, initialLang = "fa" }: {global?:boo
         <div className="account-actions"><Link className="button" href={"/"+lang}><Home size={19}/>{t(lang,"بازگشت به خانه","Back to home")}</Link><Link className="secondary-button" href={"/"+lang+"/shop"}><ShoppingBag size={19}/>{t(lang,"مشاهده فروشگاه","Browse store")}</Link></div>
         {global && lang==="fa" && <small lang="en" dir="ltr">404 · Page not found</small>}
       </div>
-      <div className="missing-visual"><img src="/images/hero.webp" alt="" width={750} height={500}/></div>
+      <div className="missing-visual"><img src={themeHero} alt="" width={750} height={500}/></div>
     </div>
   </section>;
 }

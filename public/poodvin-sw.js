@@ -1,7 +1,9 @@
 /* Poodvin: network-only storefront with an offline fallback for GET navigations. */
 const CACHE_PREFIX = "poodvin-offline-";
-const CACHE = CACHE_PREFIX + "v1.0.1";
-const DOCUMENTS = ["/offline/fa.html", "/offline/en.html"];
+const FASHION = new URL(self.location.href || self.location.origin).searchParams.get("theme") === "fashion";
+const CACHE = CACHE_PREFIX + (FASHION ? "fashion-v1.1.0" : "v1.0.1");
+const offlinePath = locale => "/offline/" + (FASHION ? "fashion-" : "") + locale + ".html";
+const DOCUMENTS = [offlinePath("fa"), offlinePath("en")];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -30,7 +32,7 @@ self.addEventListener("fetch", (event) => {
       catch {
         const locale = url.pathname === "/en" || url.pathname.startsWith("/en/") ? "en" : "fa";
         const cache = await caches.open(CACHE);
-        const fallback = await cache.match("/offline/" + locale + ".html");
+        const fallback = await cache.match(offlinePath(locale));
         if (!fallback) return Response.error();
         // No private request data is included. Keep the attempted URL for Retry.
         return new Response(await fallback.text(), {

@@ -1,3 +1,4 @@
+import { isFashion } from "@/config/theme";
 import { publicMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { commerce } from "@/commerce";
@@ -11,7 +12,7 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
   const demo = commerce.provider === "demo";
   return <div className="container page information-page">
     <div className="info-breadcrumb"><Link href={base}>{t(lang,"خانه","Home")}</Link><span>/</span><span>{t(lang,"تماس با ما","Contact")}</span></div>
-    <section className="info-heading"><h1>{t(lang,"تماس با ما","Contact us")}</h1><p>{demo ? t(lang,"برای خرید آزمایشی، سفارش‌ها و کدهای دیجیتال راهنمایی بگیرید.","Find help with demo orders and digital codes.") : t(lang,"برای خدمات واقعی و پیگیری سفارش با فروشگاه اصلی تماس بگیرید.","Contact the original merchant for real service and order support.")}</p></section>
+    <section className="info-heading"><h1>{t(lang,"تماس با ما","Contact us")}</h1><p>{demo&&isFashion?t(lang,"برای خرید آزمایشی، سایز و سفارش‌ها راهنمایی بگیرید.","Find help with demo orders and sizing."):demo ? t(lang,"برای خرید آزمایشی، سفارش‌ها و کدهای دیجیتال راهنمایی بگیرید.","Find help with demo orders and digital codes.") : t(lang,"برای خدمات واقعی و پیگیری سفارش با فروشگاه اصلی تماس بگیرید.","Contact the original merchant for real service and order support.")}</p></section>
     <div className="contact-layout">
       <div className="contact-links">
         {demo && <div className="info-card"><Mail size={28}/><div><h2>{t(lang,"ایمیل نمونه","Sample email")}</h2><p dir="ltr">support@poodvin.example</p><small>{t(lang,"صرفاً نمایشی؛ قابل ارسال نیست","Placeholder only; not a live inbox")}</small></div></div>}

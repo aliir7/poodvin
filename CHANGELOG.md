@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 — Fashion / Burgundy Couture
+- Added a separate build-time Fashion demo with new catalog, variants, light/dark styling and original demo imagery.
+- Shared commerce adapters, isolated browser state, capability-aware digital content and localized Fashion SEO/offline fallback.
+- See docs/design/fashion-theme.fa.md for setup and limitations.
+
+
 ## 1.0.1 — Customer experience and UI/UX polish (2027-01-02)
 
 - Expanded demo account, profile, addresses, orders and digital delivery, offers and support navigation.
